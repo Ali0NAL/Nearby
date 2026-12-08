@@ -821,6 +821,8 @@ impl Node {
         Ok(())
     }
 
+    /// Kök klasöre ekler (yalnızca testler kullanır; arayüz hedef klasörlü sürümü çağırır).
+    #[cfg(test)]
     pub async fn share_add_files(self: &Arc<Self>, id: &str, paths: Vec<String>) -> Result<usize, String> {
         self.share_add_files_to(id, paths, "").await
     }

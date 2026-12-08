@@ -3957,7 +3957,12 @@ mod tests {
         // Carol "çevrimdışı": Alice'in listesinden düşsün.
         alice.remove_peer(&carol_id);
         alice.group_send(&key, "Carol yokken yazıldı", None).unwrap();
-        wait_flushing(&[&alice], || group_texts(&bob, &key).len() == 1).await;
+        // Bob'un aldığı ile Alice'in teslim kaydını işlemesi arasında kısa bir an vardır: ikisini birlikte bekle.
+        wait_flushing(&[&alice], || {
+            group_texts(&bob, &key).len() == 1
+                && alice.chat_history(&key).iter().any(|m| m.outgoing && m.pending == vec![carol_fp.clone()])
+        })
+        .await;
         let pending = alice.chat_history(&key).into_iter().find(|m| m.outgoing).unwrap().pending;
         assert_eq!(pending, vec![carol_fp.clone()], "Carol için beklemeli");
 
