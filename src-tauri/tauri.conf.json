@@ -28,7 +28,7 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "publisher": "Ali ONAL",
+    "publisher": "RareLabStudios",
     "shortDescription": "Yerel ağda hızlı ve şifreli dosya paylaşımı",
     "longDescription": "Nearby, aynı ağdaki bilgisayarlar arasında internete çıkmadan, şifreli ve hızlı dosya/klasör gönderip almanızı sağlar.",
     "icon": [

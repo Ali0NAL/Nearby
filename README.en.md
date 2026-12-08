@@ -1,77 +1,111 @@
-# ⚡ Nearby
+<p align="center">
+  <img src="src-tauri/icons/128x128.png" width="96" alt="">
+</p>
 
-[Türkçe](README.md) · **English**
+<h1 align="center">Nearby</h1>
 
-Send files and folders between computers on the same network — at home, at school or at work — **without the internet**, **encrypted** and **fast**.
-Computers on the same Wi-Fi or Ethernet find each other automatically. Drop a file on a person, they accept, and the transfer starts.
+<p align="center">
+  Fast, encrypted file sharing between computers on the same network, with no internet needed.<br>
+  <a href="README.md">Türkçe</a> · <b>English</b>
+</p>
 
-The app follows your system language (Turkish or English); you can change it in **Settings → Language**.
+<p align="center">
+  <a href="https://github.com/Ali0NAL/Nearby/releases/latest"><b>Download</b></a> ·
+  Windows · macOS · Linux
+</p>
 
-## Features
+---
 
-- **Automatic discovery.** Everyone who opens Nearby shows up in the list within seconds. No IP addresses to type. If discovery can't reach a network, add a device by its address.
-- **Drag and drop.** Drop files or folders on a person's card. Folder structure is kept as is.
-- **Accept or decline.** Every incoming transfer shows who sent it, the file list and the total size. Devices you mark as trusted skip the question.
-- **End-to-end encryption.** Connections use mutual TLS 1.3. Every device has its own certificate and identity is checked by certificate fingerprint. There is no server.
-- **Speed.** Disk and network work in parallel; compressible files (text, logs, CSV, source code) are compressed with zstd on the fly. Gigabit Ethernet runs at line speed (~110 MB/s).
-- **Resume.** If the connection drops (Wi-Fi gone, laptop asleep) the sender reconnects and continues where it left off. Transfers can also be paused and resumed, even after a restart.
-- **Integrity.** Every file is hashed with BLAKE3 on both sides; a corrupted file is sent again.
-- **Chat.** One-to-one and group chats with replies, reactions, pins, search and offline delivery (messages are delivered when the person comes online).
-- **Shared folders.** A folder that stays in sync between members, optionally password-protected.
-- **Polls**, **send to many**, **send clipboard** (Ctrl+V), **screenshot → draw → send**, **screen sharing**, **draw on screen**, a **3D view** of everyone on the network, a **phone link** (send files to and from your phone's browser via QR code), **status** (Available, Busy, Focus, Away), a weekly and yearly **recap**, and an **edge drop zone** for sending from any app.
-- **App lock.** Optional 4-digit PIN at startup and auto-lock.
-- **Tray and autostart.** Keeps running in the tray so it can receive files while the window is closed.
-- **Peer-to-peer updates.** When one computer on the network gets a new version, it spreads to the others. Packages are signed with the publisher's Ed25519 key and are never installed unless the signature checks out.
+Computers on the same Wi-Fi or cable find each other automatically. Drop a file on a person, they accept, and the transfer starts. No server, no account, no internet.
+
+## What's inside
+
+**Sending files**
+- Drag and drop; folders keep their structure
+- Resumes where it left off if the connection drops; can be paused
+- Send to many people at once
+- Files left for someone who's offline go out when they come online
+
+**Chat**
+- One-to-one and group chats with replies, reactions, pins and search
+- Message people who are offline; it reaches them when they're back
+
+**Working together**
+- Shared folders that stay in sync on every member's computer
+- Polls
+- Screen sharing (several viewers, draw on the screen)
+- 3D view: everyone in a virtual room, see who's sending what to whom
+
+**Handy extras**
+- Quick send from any app: `Ctrl+Shift+Space`
+- Take a screenshot, draw on it, send it: `Ctrl+Shift+PrtSc`
+- Files to and from your phone (QR code)
+- Edge drop zone, "Send with Nearby" in File Explorer
+- Weekly and yearly recap, status (Available, Busy, Focus, Away)
+- English and Turkish interface
 
 ## Install
 
-Download the installer from [Releases](https://github.com/Ali0NAL/Nearby/releases/latest):
+Download the file for your system from [Releases](https://github.com/Ali0NAL/Nearby/releases/latest):
 
 | System | File |
 |---|---|
 | Windows 10/11 | `Nearby_<version>_x64-setup.exe` |
-| macOS (Apple Silicon and Intel) | `Nearby_<version>_universal.dmg` |
-| Linux (Ubuntu/Debian) | `.deb` |
-| Linux (other) | `.AppImage` |
+| macOS | `Nearby_<version>_universal.dmg` |
+| Linux | `.deb` or `.AppImage` |
 
-**First run**
+On first run:
 
-- **Windows says "Windows protected your PC":** the installer isn't code-signed yet (signing certificates cost money). Click **More info → Run anyway**. You can check that the file was built from this repository in the [release workflow](https://github.com/Ali0NAL/Nearby/actions/workflows/release.yml) runs.
-- **Windows Firewall asks:** allow **Private networks**, otherwise other computers can't see you.
-- **macOS says the developer can't be verified:** right-click the app and choose **Open** (first time only).
+- **Windows says "Windows protected your PC":** the installer isn't code-signed yet. Click **More info → Run anyway**.
+- **The firewall asks:** allow **Private networks**, or others won't see you.
+- **macOS says the developer can't be verified:** right-click the app and choose **Open**.
 
-Incoming files are saved to `Downloads/Nearby` by default; you can change this in Settings.
+Incoming files are saved to `Downloads/Nearby`; you can change this in Settings.
+
+## Security
+
+- Connections use mutual TLS 1.3. Every device has its own certificate and identity is checked by certificate fingerprint.
+- Every file is hashed on both sides; a corrupted file is sent again.
+- Existing files are never overwritten, and nothing can be written outside the download folder.
+- Updates are never installed unless the publisher's signature checks out.
+- Chats and history stay on your computer. An optional PIN lock is available.
+
+Found a vulnerability? See [SECURITY.md](SECURITY.md).
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| Other computers don't show up | Is Nearby open on both? Was the firewall allowed for **Private** networks? The network profile must be Private, not Public. |
-| A Wi-Fi computer can't see Ethernet ones | Turn off "AP/client isolation" on the router. On different subnets, use **Add by IP**. |
-| Transfers are slow | Large files are limited by the network (~110 MB/s on gigabit, much less on Wi-Fi). Thousands of small files are limited by how fast the disk creates files. |
+| Other computers don't show up | Is Nearby open on both? Is "Private network" allowed in the firewall? The network profile must be Private, not Public. |
+| A Wi-Fi computer can't see wired ones | Turn off "AP/client isolation" on the router. On different subnets, use **Add by IP**. |
+| Transfers are slow | Large files are limited by the network (~110 MB/s on gigabit cable, less on Wi-Fi). |
 
 ## Development
 
-Nearby is a [Tauri 2](https://tauri.app) app: Rust backend (`src-tauri/`) and a plain HTML/CSS/JS UI (`ui/`, no build step).
+A [Tauri 2](https://tauri.app) app: Rust backend (`src-tauri/`), plain HTML/CSS/JS interface with no build step (`ui/`). All you need is [Rust](https://rustup.rs), plus Visual Studio C++ Build Tools on Windows.
 
-```
+```bash
 cargo install tauri-cli --version "^2" --locked
 cd src-tauri
-cargo test          # unit and end-to-end tests
-cargo tauri dev     # run the app
+cargo tauri dev     # run in development mode
+cargo test          # tests
 cargo tauri build   # installer
 ```
 
-To preview the UI in a browser with sample data: `python -m http.server 5178 --directory ui`.
+To open the interface in a browser with sample data: `python -m http.server 5178 --directory ui`
 
-The UI is written in Turkish; English comes from a dictionary keyed by the Turkish text (`ui/i18n/`). See [ui/i18n/README.md](ui/i18n/README.md) to fix or add translations.
-
-## Security
-
-See [SECURITY.md](SECURITY.md) to report a vulnerability.
+The interface is written in Turkish; English comes from `ui/i18n/`. See [ui/i18n/README.md](ui/i18n/README.md) to fix a translation.
 
 ## License
 
-Nearby is released under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only). You can use, change and share it; if you distribute a modified version, you must publish its source under the same license.
+[GPL-3.0](LICENSE). You can use, change and share it; if you distribute a modified version, you must publish its source under the same license. Three.js (MIT) lives in `ui/vendor/`.
 
-Bundled third-party components keep their own licenses (e.g. Three.js: MIT, `ui/vendor/`).
+---
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/rarelabstudios-light.svg">
+    <img src="docs/rarelabstudios-dark.svg" height="36" alt="RareLabStudios">
+  </picture><br>
+  <sub>Nearby is made by RareLabStudios.</sub>
+</p>
