@@ -5,10 +5,11 @@
 #   .\release.ps1                    Dosyalardaki mevcut sürümle derler ve dağıtır
 #
 # Yaptıkları:
-# 1. (-Version verilirse) sürüm numarasını tauri.conf.json ve Cargo.toml'da günceller
-# 2. Kurulum dosyasını derler ve gizli anahtarla imzalı güncelleme paketini üretir
-# 3. İkisini .\release\ klasörüne koyar
-# 4. Paketi bu bilgisayardaki Nearby'a verir. Nearby paketi ağdaki herkese dağıtır; her
+# 1. (-Version verilirse) sürüm numarasını tauri.conf.json, Cargo.toml ve installer\Cargo.toml'da günceller
+# 2. NSIS kurulumunu derler ve gizli anahtarla imzalı güncelleme paketini üretir
+# 3. NSIS kurulumunu gömen markalı kurulum aracını (installer\) derler
+# 4. Markalı kurulumu ve güncelleme paketini .\release\ klasörüne koyar
+# 5. Paketi bu bilgisayardaki Nearby'a verir. Nearby paketi ağdaki herkese dağıtır; her
 #    bilgisayarda "Güncelle / Sonra" önerisi çıkar, kullanıcı onaylayınca kurulur.
 #
 # Not: GitHub'da vX.Y.Z etiketiyle yayınlanan sürümün paketlerini (tüm platformlar) iş akışı
@@ -25,6 +26,7 @@ $root = $PSScriptRoot
 $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
 $confPath = "$root\src-tauri\tauri.conf.json"
 $cargoPath = "$root\src-tauri\Cargo.toml"
+$setupCargoPath = "$root\installer\Cargo.toml"
 $cargoVersionRegex = '(?m)^version\s*=\s*"([^"]+)"'
 
 $confVersion = (Get-Content $confPath -Raw -Encoding UTF8 | ConvertFrom-Json).version
@@ -51,7 +53,10 @@ if ($Version) {
     $cargo = [IO.File]::ReadAllText($cargoPath)
     $cargo = ([regex]$cargoVersionRegex).Replace($cargo, "version = `"$Version`"", 1)
     [IO.File]::WriteAllText($cargoPath, $cargo, $utf8)
-    Write-Host "Sürüm $confVersion -> $Version yapıldı (tauri.conf.json, Cargo.toml)" -ForegroundColor Cyan
+    $setupCargo = [IO.File]::ReadAllText($setupCargoPath)
+    $setupCargo = ([regex]$cargoVersionRegex).Replace($setupCargo, "version = `"$Version`"", 1)
+    [IO.File]::WriteAllText($setupCargoPath, $setupCargo, $utf8)
+    Write-Host "Sürüm $confVersion -> $Version yapıldı (tauri.conf.json, Cargo.toml, installer\Cargo.toml)" -ForegroundColor Cyan
     $confVersion = $Version
 }
 $version = $confVersion
@@ -72,13 +77,26 @@ try {
     $setup = "target\release\bundle\nsis\Nearby_${version}_x64-setup.exe"
     $out = Join-Path $root "release"
     New-Item -ItemType Directory -Force $out | Out-Null
-    Copy-Item $setup $out -Force
     $pkg = Join-Path $out "Nearby-$version-windows-x64.nbupdate"
     .\target\release\nearby-release.exe package $setup $version $Key $pkg windows-x64
     if ($LASTEXITCODE) { throw "Paketleme başarısız" }
 }
 finally {
     Pop-Location
+}
+
+# Markalı kurulum aracı: az önce derlenen NSIS kurulumunu içine gömer (installer\build.rs).
+# Kullanıcıya dağıtılan kurulum budur; ağ güncellemesi yine NSIS kurulumunu sessizce çalıştırır.
+Push-Location "$root\installer"
+$ErrorActionPreference = 'Continue'
+try {
+    cargo tauri build --no-bundle
+    if ($LASTEXITCODE) { throw "Kurulum aracı derlenemedi" }
+    Copy-Item "target\release\nearby-setup.exe" (Join-Path $out "Nearby_${version}_x64-setup.exe") -Force
+}
+finally {
+    Pop-Location
+    $ErrorActionPreference = 'Stop'
 }
 
 # Paketi bu bilgisayardaki Nearby'ın gelen kutusuna koy: uygulama imzayı doğrulayıp içe alır,

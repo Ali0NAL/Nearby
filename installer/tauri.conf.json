@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Nearby Setup",
+  "identifier": "io.github.ali0nal.nearby.setup",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Nearby Kurulum",
+        "width": 780,
+        "height": 500,
+        "resizable": false,
+        "maximizable": false,
+        "decorations": false,
+        "shadow": true,
+        "center": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "publisher": "RareLabStudios",
+    "copyright": "© 2026 RareLabStudios",
+    "icon": ["../src-tauri/icons/icon.ico", "../src-tauri/icons/icon.png"]
+  }
+}

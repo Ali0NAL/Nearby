@@ -92,6 +92,13 @@ cargo test          # tests
 cargo tauri build   # installer
 ```
 
+On Windows, the branded installer shipped to users lives in `installer/`; it embeds the NSIS installer built above:
+
+```bash
+cd installer
+cargo tauri build --no-bundle   # installer/target/release/nearby-setup.exe
+```
+
 To open the interface in a browser with sample data: `python -m http.server 5178 --directory ui`
 
 The interface is written in Turkish; English comes from `ui/i18n/`. See [ui/i18n/README.md](ui/i18n/README.md) to fix a translation.

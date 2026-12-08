@@ -29,6 +29,9 @@
     "active": true,
     "targets": ["nsis"],
     "publisher": "RareLabStudios",
+    "copyright": "© 2026 RareLabStudios",
+    "homepage": "https://github.com/Ali0NAL/Nearby",
+    "licenseFile": "../LICENSE",
     "shortDescription": "Yerel ağda hızlı ve şifreli dosya paylaşımı",
     "longDescription": "Nearby, aynı ağdaki bilgisayarlar arasında internete çıkmadan, şifreli ve hızlı dosya/klasör gönderip almanızı sağlar.",
     "icon": [
@@ -45,7 +48,13 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["Turkish", "English"]
+        "languages": ["Turkish", "English"],
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp",
+        "uninstallerHeaderImage": "installer/header.bmp",
+        "installerHooks": "installer/hooks.nsh",
+        "compression": "lzma"
       }
     }
   }

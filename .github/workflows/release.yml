@@ -89,7 +89,9 @@ jobs:
       - name: Cargo önbelleği
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src-tauri
+          workspaces: |
+            src-tauri
+            installer
           cache-on-failure: true
 
       - name: Testler
@@ -103,6 +105,16 @@ jobs:
         if: runner.os == 'Windows'
         working-directory: src-tauri
         run: cargo tauri build --bundles nsis
+
+      # Markalı kurulum aracı (installer/): az önce derlenen NSIS kurulumunu içine gömer.
+      # Kullanıcıya sunulan kurulum budur; ağ güncellemesi (.nbupdate) NSIS kurulumunu kullanır.
+      - name: Derle (Windows, markalı kurulum aracı)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          (cd installer && cargo tauri build --no-bundle --locked)
+          mkdir -p dist
+          cp installer/target/release/nearby-setup.exe "dist/Nearby_${TAG#v}_x64-setup.exe"
 
       # Tauri paketlerken projedeki tüm programları universal klasöründe arar ama yalnızca ana
       # programı birleştirir; yayın aracını burada iki mimari için derleyip birleştiriyoruz.
@@ -171,7 +183,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           shopt -s nullglob
-          files=(src-tauri/target/release/bundle/nsis/*.exe \
+          files=(dist/*.exe \
                  src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg \
                  src-tauri/target/release/bundle/deb/*.deb \
                  src-tauri/target/release/bundle/appimage/*.AppImage \

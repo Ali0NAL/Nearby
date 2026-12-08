@@ -1,0 +1,31 @@
+[package]
+name = "nearby-setup"
+# Kurulumun sürümü uygulamanınkiyle aynı tutulur (release.ps1 ikisini birlikte günceller).
+version = "1.1.0"
+description = "Nearby kurulum aracı"
+authors = ["RareLabStudios"]
+license = "GPL-3.0-only"
+edition = "2021"
+
+# Ana uygulamadan bağımsız bir proje: kendi bağımlılıkları ve target klasörü var.
+[workspace]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+serde_json = "1"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

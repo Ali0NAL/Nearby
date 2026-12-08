@@ -92,6 +92,13 @@ cargo test          # testler
 cargo tauri build   # kurulum dosyası
 ```
 
+Windows'ta kullanıcıya dağıtılan markalı kurulum aracı `installer/` klasöründedir; yukarıdaki NSIS kurulumunu içine gömer:
+
+```bash
+cd installer
+cargo tauri build --no-bundle   # installer/target/release/nearby-setup.exe
+```
+
 Arayüzü tarayıcıda örnek verilerle açmak için: `python -m http.server 5178 --directory ui`
 
 Çeviriler `ui/i18n/` altındadır; nasıl düzeltileceği [ui/i18n/README.md](ui/i18n/README.md)'de.
