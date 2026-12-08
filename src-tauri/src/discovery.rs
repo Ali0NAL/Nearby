@@ -172,6 +172,7 @@ pub async fn run(node: Arc<Node>) {
         node.prune_peers();
         node.check_update_inbox();
         node.check_for_updates();
+        node.online_tick();
         node.flush_outbox();
         node.flush_polls();
         node.flush_feedback();

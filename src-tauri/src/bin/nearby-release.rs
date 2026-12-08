@@ -2,7 +2,10 @@
 //!
 //!   nearby-release keygen <anahtar.pk8>                      Yeni imza anahtarı üretir, açık anahtarı yazdırır
 //!   nearby-release pubkey <anahtar.pk8>                      Açık anahtarı yazdırır
-//!   nearby-release package <setup.exe> <sürüm> <anahtar.pk8> <çıktı.nbupdate>
+//!   nearby-release package <kurulum> <sürüm> <anahtar.pk8> <çıktı.nbupdate> [platform]
+//!
+//! platform: windows-x64 (varsayılan, NSIS setup.exe), macos-universal (Nearby.app'in .tar.gz
+//! arşivi), linux-x64-appimage (.AppImage), linux-x64-deb (.deb).
 //!
 //! Gizli anahtarı (.pk8) ASLA depoya koymayın ve yedekleyin: kaybolursa yeni güncelleme yayınlanamaz.
 
@@ -18,9 +21,10 @@ fn main() {
             .map_err(|e| e.to_string())
             .and_then(|k| update::public_key_of(&k))
             .map(|pk| println!("{}", hex::encode(pk))),
-        ["package", installer, version, key, out] => package(installer, version, key, out),
+        ["package", installer, version, key, out] => package(installer, version, key, out, update::WINDOWS_X64),
+        ["package", installer, version, key, out, platform] => package(installer, version, key, out, platform),
         _ => {
-            eprintln!("Kullanım:\n  nearby-release keygen <anahtar.pk8>\n  nearby-release pubkey <anahtar.pk8>\n  nearby-release package <setup.exe> <sürüm> <anahtar.pk8> <çıktı.nbupdate>");
+            eprintln!("Kullanım:\n  nearby-release keygen <anahtar.pk8>\n  nearby-release pubkey <anahtar.pk8>\n  nearby-release package <kurulum> <sürüm> <anahtar.pk8> <çıktı.nbupdate> [platform]\n\nPlatformlar: {}", update::PLATFORMS.join(", "));
             exit(2);
         }
     };
@@ -43,14 +47,20 @@ fn keygen(out: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn package(installer: &str, version: &str, key: &str, out: &str) -> Result<(), String> {
+fn package(installer: &str, version: &str, key: &str, out: &str, platform: &str) -> Result<(), String> {
     let sk = std::fs::read(key).map_err(|e| format!("Anahtar okunamadı: {e}"))?;
-    let h = update::build_package(Path::new(installer), version, &sk, Path::new(out))?;
-    // Üretilen paketi uygulamanın kullanacağı açık anahtarla hemen doğrula.
-    update::open_verified(Path::new(out), &update::public_key_of(&sk)?)?;
     if update::public_key() != update::public_key_of(&sk)? {
         return Err("Bu anahtar uygulamaya gömülü açık anahtarla eşleşmiyor!".into());
     }
-    println!("Paket hazır: {out}\n  sürüm  {}\n  boyut  {} bayt\n  sha256 {}", h.version, h.size, h.sha256);
+    let h = update::build_package(Path::new(installer), version, platform, &sk, Path::new(out))?;
+    // Üretilen paketi uygulamanın kullanacağı açık anahtarla hemen doğrula.
+    update::open_verified(Path::new(out), &update::public_key())?;
+    println!(
+        "Paket hazır: {out}\n  sürüm    {}\n  platform {}\n  boyut    {} bayt\n  sha256   {}",
+        h.version,
+        h.platform(),
+        h.size,
+        h.sha256
+    );
     Ok(())
 }

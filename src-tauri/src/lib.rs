@@ -17,11 +17,11 @@ use chat::{ChatMessage, ConversationSummary};
 use config::Settings;
 use i18n::l;
 use tauri_plugin_notification::NotificationExt;
-use node::{Decision, Emitter, Node, Peer, Transfer};
+use node::{Decision, Emitter, Node, Peer, Transfer, UpdateStatus};
 use protocol::{DeviceInfo, DEFAULT_PORT};
 use serde::Serialize;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter as _, Manager, RunEvent, State, WindowEvent};
@@ -37,7 +37,7 @@ struct Snapshot {
     peers: Vec<Peer>,
     transfers: Vec<Transfer>,
     conversations: Vec<ConversationSummary>,
-    update: UpdateState,
+    update: UpdateStatus,
     avatars: std::collections::HashMap<String, String>,
     shares: Vec<ShareSummary>,
     polls: Vec<PollView>,
@@ -57,7 +57,7 @@ fn snapshot_of(node: &Node) -> Snapshot {
         peers: node.peers(),
         transfers: node.transfers(),
         conversations: node.chat_summaries(),
-        update: update_state_of(&node),
+        update: node.update_status(),
         avatars: node.avatars(),
         shares: node.share_list(),
         polls: node.poll_list(),
@@ -82,6 +82,7 @@ fn update_settings(
     work_avatar: Option<u8>,
     hotkeys: Option<bool>,
     autostart: Option<bool>,
+    update_online: Option<bool>,
 ) -> Result<Settings, String> {
     if let Some(name) = &device_name {
         if name.trim().is_empty() {
@@ -124,6 +125,9 @@ fn update_settings(
         }
         if let Some(v) = work_avatar {
             s.work_avatar = if v > protocol::WORK_AVATARS { 0 } else { v };
+        }
+        if let Some(v) = update_online {
+            s.update_online = v;
         }
         if let Some(v) = hotkeys {
             s.hotkeys = v;
@@ -1114,59 +1118,75 @@ fn show_notification(app: &AppHandle, title: &str, body: &str, _target: serde_js
 }
 
 // ───────────────────────────── Güncelleme ─────────────────────────────
-
-/// Hazır güncelleme ilk görüldükten bu kadar sonra (aktarım yoksa) kendiliğinden kurulur.
-const AUTO_INSTALL_DELAY: Duration = Duration::from_secs(60);
-const POSTPONE: Duration = Duration::from_secs(2 * 60 * 60);
-
-#[derive(Default)]
-struct UpdateGate {
-    postponed_until: Mutex<Option<Instant>>,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct UpdateState {
-    current: String,
-    /// Kurulmayı bekleyen sürüm
-    ready: Option<String>,
-    /// Bu cihazın ağda dağıttığı paket sürümü
-    serving: Option<String>,
-}
-
-fn update_state_of(node: &Node) -> UpdateState {
-    UpdateState {
-        current: update::CURRENT_VERSION.to_string(),
-        ready: node.pending_update(),
-        serving: node.cached_package_version(),
-    }
-}
+// Ağ tarafı (paketlerin yayılması, GitHub, teklifler): node/updates.rs. Burada kurulum yapılır;
+// yalnızca kullanıcı "Güncelle" dediyse (ya da bir teklifi kabul ettiyse).
 
 #[tauri::command]
-fn update_state(node: NodeState) -> UpdateState {
-    update_state_of(&node)
+fn update_state(node: NodeState) -> UpdateStatus {
+    node.update_status()
 }
 
 /// async + ayrı iş parçacığı: paket doğrulama/kopyalama pencereyi dondurmasın.
 #[tauri::command]
-async fn import_update(node: NodeState<'_>, path: String) -> Result<UpdateState, String> {
+async fn import_update(node: NodeState<'_>, path: String) -> Result<UpdateStatus, String> {
     let n = node.inner().clone();
     tokio::task::spawn_blocking(move || n.import_update(std::path::Path::new(&path)))
         .await
         .map_err(|e| e.to_string())??;
-    Ok(update_state_of(&node))
+    Ok(node.update_status())
 }
 
-// async: paket doğrulama ve kurulum dosyasının çıkarılması (yüzlerce MB olabilir) pencereyi
-// dondurmasın.
+/// "Güncelle": paket hazırsa ve aktarım yoksa hemen kurar; değilse indirir ya da aktarımın
+/// bitmesini bekler (kurulum `spawn_install_watcher` ile başlar). Dönen: "installing" |
+/// "downloading" | "waiting" (süren aktarım).
 #[tauri::command]
-async fn install_update(app: AppHandle, node: NodeState<'_>) -> Result<(), String> {
-    start_install(&app, node.inner().clone()).await
+async fn install_update(app: AppHandle, node: NodeState<'_>) -> Result<&'static str, String> {
+    let n = node.inner().clone();
+    let r = n.request_update()?;
+    proceed_install(&app, n, r).await
 }
 
 #[tauri::command]
-fn postpone_update(gate: State<UpdateGate>) {
-    *gate.postponed_until.lock().unwrap() = Some(Instant::now() + POSTPONE);
+async fn accept_update_offer(app: AppHandle, node: NodeState<'_>) -> Result<&'static str, String> {
+    let n = node.inner().clone();
+    let r = n.accept_update_offer()?;
+    proceed_install(&app, n, r).await
+}
+
+async fn proceed_install(app: &AppHandle, node: Arc<Node>, r: &'static str) -> Result<&'static str, String> {
+    if r != "ready" {
+        return Ok(r);
+    }
+    if node.is_busy() {
+        return Ok("waiting");
+    }
+    if let Err(e) = start_install(app, node.clone()).await {
+        node.clear_install_wanted();
+        return Err(e);
+    }
+    Ok("installing")
+}
+
+/// "Sonra": bu sürüm 24 saat önerilmez.
+#[tauri::command]
+fn postpone_update(node: NodeState, version: String) {
+    node.snooze_update(&version);
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SentUpdate {
+    version: String,
+    /// "sent": karşı taraf onaylayınca kurulur; "auto": eski sürüm, paketi kendiliğinden alır.
+    mode: &'static str,
+}
+
+/// Kişi kartındaki "Güncellemeyi gönder" (gerekirse paketi önce ağdan ya da GitHub'dan alır).
+#[tauri::command]
+async fn send_update(node: NodeState<'_>, peer_id: String) -> Result<SentUpdate, String> {
+    let n = node.inner().clone();
+    let (version, mode) = n.send_update(&peer_id).await?;
+    Ok(SentUpdate { version, mode })
 }
 
 async fn start_install(app: &AppHandle, node: Arc<Node>) -> Result<(), String> {
@@ -1179,7 +1199,8 @@ async fn start_install(app: &AppHandle, node: Arc<Node>) -> Result<(), String> {
         s.install_attempt_at = at;
     });
     let hidden = app.get_webview_window("main").map_or(true, |w| !w.is_visible().unwrap_or(false));
-    launch_installer(&setup, hidden)?;
+    // Linux .deb kurulumu yönetici parolası ister (pkexec); beklerken pencere donmasın.
+    tauri::async_runtime::spawn_blocking(move || launch_installer(&setup, hidden)).await.map_err(|e| e.to_string())??;
     eprintln!("[nearby] {version} kuruluyor, uygulama yeniden başlatılacak");
     app.exit(0);
     Ok(())
@@ -1206,55 +1227,118 @@ fn launch_installer(setup: &std::path::Path, hidden: bool) -> Result<(), String>
     Ok(())
 }
 
-#[cfg(not(target_os = "windows"))]
-fn launch_installer(_setup: &std::path::Path, _hidden: bool) -> Result<(), String> {
-    Err("Otomatik kurulum şimdilik yalnızca Windows'ta destekleniyor".into())
+/// Yolları kabuk betiğine konumsal argüman olarak verir ($1, $2...): tırnaklama sorunu olmaz.
+#[cfg(unix)]
+fn spawn_sh(script: &str, args: &[&std::ffi::OsStr]) -> Result<(), String> {
+    std::process::Command::new("/bin/sh")
+        .arg("-c")
+        .arg(script)
+        .arg("nearby-update")
+        .args(args)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("Kurulum başlatılamadı: {e}"))
 }
 
-/// Hazır güncellemeyi, kullanıcı ertelemediyse ve aktarım yoksa kendiliğinden kurar.
-fn spawn_auto_updater(app: AppHandle, node: Arc<Node>) {
+/// Klasöre yazılabiliyor mu (kurulumu değiştirebilir miyiz)?
+#[cfg(unix)]
+fn writable_dir(dir: &std::path::Path) -> bool {
+    let probe = dir.join(format!(".nearby-write-test-{}", std::process::id()));
+    let ok = std::fs::write(&probe, b"").is_ok();
+    let _ = std::fs::remove_file(&probe);
+    ok
+}
+
+/// macOS: Nearby.app arşivini açar, uygulama kapanınca eski paketin yerine koyar ve yeniden açar.
+#[cfg(target_os = "macos")]
+fn launch_installer(archive: &std::path::Path, hidden: bool) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let bundle = update::macos_bundle_of(&exe).ok_or("Nearby bir .app paketinden çalışmıyor")?;
+    let parent = bundle.parent().ok_or("Geçersiz uygulama konumu")?;
+    if !writable_dir(parent) {
+        return Err(format!("{} klasörüne yazılamıyor; yeni sürümü elle kurun", parent.display()));
+    }
+    let flag = if hidden { "--hidden" } else { "" };
+    let script = r#"sleep 2
+tmp=$(mktemp -d) || exit 1
+if tar -xzf "$1" -C "$tmp"; then
+  app=$(find "$tmp" -maxdepth 1 -name '*.app' | head -n 1)
+  if [ -n "$app" ]; then
+    rm -rf "$2.old"
+    if mv "$2" "$2.old"; then
+      if mv "$app" "$2"; then rm -rf "$2.old"; else mv "$2.old" "$2"; fi
+    fi
+  fi
+fi
+rm -rf "$tmp" "$1"
+xattr -dr com.apple.quarantine "$2" 2>/dev/null
+if [ -n "$3" ]; then open "$2" --args "$3"; else open "$2"; fi"#;
+    spawn_sh(script, &[archive.as_os_str(), bundle.as_os_str(), std::ffi::OsStr::new(flag)])
+}
+
+/// Linux: AppImage dosyasının yerine yenisini koyar; .deb için pkexec ile dpkg çalıştırır
+/// (yönetici parolası sorulur). Ardından uygulamayı yeniden açar.
+#[cfg(target_os = "linux")]
+fn launch_installer(setup: &std::path::Path, hidden: bool) -> Result<(), String> {
+    let flag = std::ffi::OsStr::new(if hidden { "--hidden" } else { "" });
+    let relaunch = r#"sleep 2
+if [ -n "$2" ]; then nohup "$1" "$2" >/dev/null 2>&1 & else nohup "$1" >/dev/null 2>&1 & fi"#;
+    match update::current_platform() {
+        Some(update::LINUX_APPIMAGE) => {
+            let target = std::path::PathBuf::from(std::env::var_os("APPIMAGE").ok_or("AppImage yolu bulunamadı")?);
+            let dir = target.parent().ok_or("Geçersiz AppImage yolu")?;
+            if !writable_dir(dir) {
+                return Err(format!("{} klasörüne yazılamıyor; yeni sürümü elle kurun", dir.display()));
+            }
+            // Çalışan AppImage'ın yerine yenisi atomik olarak konur (açık dosya etkilenmez).
+            let staged = dir.join(format!(".{}.new", target.file_name().and_then(|n| n.to_str()).unwrap_or("Nearby.AppImage")));
+            std::fs::copy(setup, &staged).map_err(|e| format!("Yeni sürüm yazılamadı: {e}"))?;
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&staged, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
+            std::fs::rename(&staged, &target).map_err(|e| format!("Yeni sürüm yerleştirilemedi: {e}"))?;
+            let _ = std::fs::remove_file(setup);
+            spawn_sh(relaunch, &[target.as_os_str(), flag])
+        }
+        Some(update::LINUX_DEB) => {
+            // Kurulumdan önce: paket değişince /proc/self/exe "(deleted)" gösterir.
+            let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+            let status = std::process::Command::new("pkexec")
+                .arg("dpkg")
+                .arg("-i")
+                .arg(setup)
+                .status()
+                .map_err(|e| format!("pkexec çalıştırılamadı ({e}); paketi elle kurun: {}", setup.display()))?;
+            if !status.success() {
+                return Err("Kurulum iptal edildi ya da yetki verilmedi".into());
+            }
+            let _ = std::fs::remove_file(setup);
+            spawn_sh(relaunch, &[exe.as_os_str(), flag])
+        }
+        _ => Err("Bu kurulum kendini güncelleyemiyor; yeni sürümü elle kurun".into()),
+    }
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+fn launch_installer(_setup: &std::path::Path, _hidden: bool) -> Result<(), String> {
+    Err("Bu sistemde otomatik kurulum desteklenmiyor".into())
+}
+
+/// Kullanıcı güncellemeyi onayladıysa, paket hazır olup süren aktarım bitince kurar.
+/// (Onay olmadan hiçbir zaman kurulum yapılmaz.)
+fn spawn_install_watcher(app: AppHandle, node: Arc<Node>) {
     tauri::async_runtime::spawn(async move {
-        let mut ready_since: Option<(String, Instant)> = None;
         loop {
-            tokio::time::sleep(Duration::from_secs(10)).await;
-            let Some(version) = node.pending_update() else {
-                ready_since = None;
-                continue;
-            };
-            let since = match &ready_since {
-                Some((v, t)) if *v == version => *t,
-                _ => {
-                    ready_since = Some((version, Instant::now()));
-                    continue;
-                }
-            };
-            let postponed = app
-                .state::<UpdateGate>()
-                .postponed_until
-                .lock()
-                .unwrap()
-                .map_or(false, |t| Instant::now() < t);
-            // Bu sürüm yakın zamanda zaten kurulmaya çalışıldıysa (ve hâlâ eski sürümdeysek)
-            // kurulum başarısız olmuş demektir: 6 saat kendiliğinden tekrar deneme.
-            let s = node.settings();
-            let now_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
-            let recently_failed = s.install_attempt == version && now_ms.saturating_sub(s.install_attempt_at) < 6 * 60 * 60 * 1000;
-            if since.elapsed() < AUTO_INSTALL_DELAY || postponed || node.is_busy() || recently_failed {
+            tokio::time::sleep(Duration::from_secs(3)).await;
+            if !node.install_wanted() || node.pending_update().is_none() || node.is_busy() {
                 continue;
             }
             if let Err(e) = start_install(&app, node.clone()).await {
-                eprintln!("[nearby] otomatik güncelleme: {e}");
-                // Meşgul olduğu için değil de kurulum hazırlanamadığı için (ör. antivirüs kurulum
-                // dosyasını kilitledi, disk dolu) başarısız olduysa bu sürüm 6 saat tekrar
-                // denenmez; eskiden her ~70 sn'de paket yeniden doğrulanıp çıkarılıyordu.
-                if !node.is_busy() {
-                    let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
-                    node.update_settings(|s| {
-                        s.install_attempt = version.clone();
-                        s.install_attempt_at = at;
-                    });
-                }
-                ready_since = Some((version, Instant::now()));
+                eprintln!("[nearby] güncelleme kurulamadı: {e}");
+                node.clear_install_wanted();
+                let _ = app.emit("update-error", serde_json::json!({ "message": e }));
             }
         }
     });
@@ -1393,8 +1477,7 @@ pub fn run() {
             tauri::async_runtime::spawn(discovery::run(node.clone()));
             tauri::async_runtime::spawn(node.clone().run_manual_pinger());
             tauri::async_runtime::spawn(node.clone().run_share_loop());
-            app.manage(UpdateGate::default());
-            spawn_auto_updater(handle.clone(), node.clone());
+            spawn_install_watcher(handle.clone(), node.clone());
 
             // Güncellemeden sonraki ilk açılışta "güncellendi" bildirimi.
             let previous = node.settings().last_version;
@@ -1543,7 +1626,9 @@ pub fn run() {
             update_state,
             import_update,
             install_update,
+            accept_update_offer,
             postpone_update,
+            send_update,
             reveal_path,
             open_path,
             open_url,

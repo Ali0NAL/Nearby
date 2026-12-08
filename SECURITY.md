@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release gets security fixes. Nearby updates itself peer to peer, so a fix reaches the network as soon as one computer installs it.
+Only the latest release gets security fixes. Nearby shares signed updates peer to peer (and fetches them from GitHub when online), then asks each user before installing, so a fix reaches the whole network quickly.
 
 ## Reporting a vulnerability
 

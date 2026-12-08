@@ -38,9 +38,16 @@ pub struct DeviceInfo {
     /// Çalışan uygulama sürümü (eski sürümler göndermez → boş).
     #[serde(default)]
     pub version: String,
-    /// Bu cihazın dağıtabildiği imzalı güncelleme paketinin sürümü (yoksa boş).
+    /// Bu cihazın dağıtabildiği imzalı Windows güncelleme paketinin sürümü (yoksa boş). 1.1.0 ve
+    /// öncesi yalnızca bu alana bakar.
     #[serde(default)]
     pub pkg: String,
+    /// Dağıtılabilen tüm paketler: "platform@sürüm" (ör. "linux-x64-deb@1.2.0").
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pkgs: Vec<String>,
+    /// Bu kurulumun güncelleme platformu (update::PLATFORMS); kendini güncelleyemiyorsa boş.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub plat: String,
     /// Profil resminin kısa özeti (yoksa boş).
     #[serde(default)]
     pub avatar: String,
@@ -173,6 +180,12 @@ pub enum Message {
     UpdateRequest,
     UpdateOffer { header: crate::update::PackageHeader },
     UpdateNone,
+    /// Belirli bir platformun paketi (yalnızca `pkgs` duyuran eşlere gönderilir). Yanıt: UpdateRequest gibi.
+    UpdateRequestFor { platform: String },
+    /// "Güncellemeyi gönder": alıcıya onay isteyen güncelleme teklifi. Paket ayrıca UpdateRequestFor
+    /// ile çekilir. Yanıt: UpdatePushAck ya da ChatReject ("not_needed" | "blocked").
+    UpdatePush { device: DeviceInfo, version: String, platform: String },
+    UpdatePushAck,
     /// Gönderen, kaldığı yerden devam edebilecek bir aktarımı iptal etti: alıcı yarım
     /// dosyaları silsin. Yanıt: AbortAck.
     Abort { device: DeviceInfo, transfer_id: String },

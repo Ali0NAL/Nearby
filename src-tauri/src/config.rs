@@ -94,6 +94,11 @@ pub struct Settings {
     /// yeniden açılırsa sonsuz "kur → yeniden başlat" döngüsüne girilmesin.
     pub install_attempt: String,
     pub install_attempt_at: u64,
+    /// Son yayın GitHub'dan denetlensin mi (internete bağlıysa paketi indirip ağa yayar).
+    pub update_online: bool,
+    /// "Sonra" denen güncelleme sürümü ve zamanı (Unix ms): 24 saat yeniden önerilmez.
+    pub update_snooze: String,
+    pub update_snooze_at: u64,
     /// Sanal ofiste oturulan koltuk (0 = seçilmedi). Keşif duyurusuyla diğer cihazlara gider.
     pub seat: u8,
     /// İş modundaki hazır profil resmi (1..=WORK_AVATARS). 0 = seçilmedi: arayüz parmak izinden
@@ -127,6 +132,9 @@ impl Default for Settings {
             lock_minutes: 0,
             install_attempt: String::new(),
             install_attempt_at: 0,
+            update_online: true,
+            update_snooze: String::new(),
+            update_snooze_at: 0,
             seat: 0,
             work_avatar: 0,
             status: String::new(),

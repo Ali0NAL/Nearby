@@ -432,6 +432,7 @@ function renderPeers() {
       else delete el.dataset.id;
       const p = x.peer;
       const sig = JSON.stringify([x.name, x.online, p?.ip, x.os, p?.version, p?.trusted, isBlocked(x.fp), p?.manualAddr, p?.status,
+        x.online && canSendUpdate(p),
         unreadOf(x.fp), state.avatars.get(x.fp)?.length || 0, workAvatarOf(x.fp), people.pinned.has(x.fp), favSet.has(x.fp),
         x.online ? 0 : Math.floor((now - x.lastSeen) / 60e3)]);
       if (el.dataset.sig !== sig) {
@@ -479,6 +480,8 @@ function peerInner(x) {
         ${blocked ? `<span class="badge blocked">${ic.ban}Engellendi</span>` : ''}
         ${p?.trusted ? `<span class="badge trusted">${ic.shield}Güvenilir</span>` : ''}
         ${p?.manualAddr ? '<span class="badge manual">Elle eklendi</span>' : ''}
+        ${x.online && canSendUpdate(p) ? `<button class="badge send-update" data-act="sendupdate"
+          title="${esc(x.name)} eski sürümü (v${esc(p.version)}) kullanıyor. Onaylarsa v${esc(state.update.latest)} kurulur.">${ic.up}Güncellemeyi gönder</button>` : ''}
       </div>
       <div class="actions">
         <button class="btn soft small" data-act="files" title="Dosya gönder${later}">${ic.file}<span>Dosya</span></button>
@@ -501,6 +504,7 @@ $('#peers-scroll').addEventListener('click', async (e) => {
     case 'folder': return peer ? pickAndSend(peer, true) : pickAndQueue(fp, true);
     case 'chat': return openChat(fp, name);
     case 'clip': return peer && sendClipboard([peer.id]);
+    case 'sendupdate': return peer && sendUpdateTo(peer, btn);
     case 'fav': {
       if (people.pinned.has(fp)) people.pinned.delete(fp);
       else people.pinned.add(fp);
@@ -1188,13 +1192,17 @@ function showSettings() {
       <label>Güncellemeler</label>
       <div class="version-row">
         <span>Kullandığınız sürüm: <span class="v">v${esc(state.update?.current || '')}</span></span>
-        ${state.update?.ready ? `<span class="badge trusted">v${esc(state.update.ready)} kurulmaya hazır</span>` : ''}
+        ${state.update?.ready ? `<span class="badge trusted">v${esc(state.update.ready)} kurulmaya hazır</span>`
+          : state.update?.available ? `<span class="badge manual">v${esc(state.update.available)} var</span>` : ''}
         <span class="spacer" style="flex:1"></span>
+        ${state.update?.available && state.update?.platform ? '<button class="btn small" id="s-update-now">Güncelle</button>' : ''}
         <button class="btn ghost small" id="s-notes">Yenilikler</button>
         <button class="btn ghost small" id="s-import">Güncelleme paketi yükle</button>
       </div>
-      <span class="help">Güncellemeler ağdaki diğer Nearby'lardan otomatik gelir ve yalnızca yayıncının dijital imzası doğrulanırsa kurulur.
-        ${state.update?.serving ? `Bu cihaz v${esc(state.update.serving)} paketini ağa dağıtıyor.` : ''}</span>
+      <label class="check"><input type="checkbox" id="s-update-online" ${s.updateOnline !== false ? 'checked' : ''} />
+        <span>Yeni sürümü internetten (GitHub) denetle<br><span class="muted small">İnternete bağlıysa imzalı paketi indirip ağdaki Nearby'lara da yayar. Kapalıyken güncellemeler yalnızca ağdaki diğer cihazlardan gelir.</span></span></label>
+      <span class="help">Yeni sürüm görülünce size sorulur; siz "Güncelle" demeden hiçbir şey kurulmaz. Paketler yalnızca yayıncının dijital imzası doğrulanırsa kabul edilir.
+        <span>${updateServingText()}</span></span>
     </div>
     <hr class="sep" />
     <div class="muted small">
@@ -1265,6 +1273,7 @@ function showSettings() {
     m.querySelectorAll('#s-dock-side button').forEach((x) => x.classList.toggle('on', x === b));
     applyDock();
   });
+  m.querySelector('#s-update-now')?.addEventListener('click', () => { closeModal(); startUpdate(); });
   m.querySelector('#s-import').onclick = async () => {
     const file = await api.pick({ multiple: false, directory: false, title: 'Nearby güncelleme paketi', filters: [{ name: 'Nearby güncellemesi', extensions: ['nbupdate'] }] });
     if (!file) return;
@@ -1285,6 +1294,7 @@ function showSettings() {
         compress: m.querySelector('#s-compress').checked,
         shellMenu: m.querySelector('#s-shell').checked,
         hotkeys: m.querySelector('#s-hotkeys').checked,
+        updateOnline: m.querySelector('#s-update-online').checked,
         autostart: m.querySelector('#s-autostart')?.checked,
         speedLimitMb: Number(m.querySelector('#s-limit').value),
         theme: m.querySelector('.swatch.on')?.dataset.theme || 'mor',
@@ -2772,31 +2782,98 @@ function onChat({ fingerprint: fp, name, unread, incoming, message }) {
 
 // ───────────────────────────── Güncelleme ─────────────────────────────
 
-function renderUpdateBar() {
-  const ready = state.update?.ready;
-  const bar = $('#update-bar');
-  bar.hidden = !ready || state.updateDismissed === ready;
-  if (ready) {
-    $('#update-text').innerHTML = `Nearby <b>v${esc(ready)}</b> hazır. Aktarım yokken kendiliğinden kurulacak; uygulama birkaç saniyeliğine yeniden başlar.`;
-  }
+/** "1.10.0" > "1.9.2"? Geçersiz sürümler asla yeni sayılmaz (update.rs: is_newer). */
+function isNewerVersion(a, b) {
+  const p = (v) => (/^\d+\.\d+\.\d+$/.test(v || '') ? v.split('.').map(Number) : null);
+  const x = p(a), y = p(b);
+  if (!x || !y) return false;
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  return false;
 }
 
-$('#update-now').onclick = async () => {
-  $('#update-now').disabled = true;
-  $('#update-now').textContent = 'Kuruluyor…';
-  try {
-    await call('install_update');
-  } catch {
-    $('#update-now').disabled = false;
-    $('#update-now').textContent = 'Şimdi güncelle';
+/** Kişi kartında "Güncellemeyi gönder": karşı taraf bilinen en yeni sürümden eskiyse ve sistemi
+ *  için paket yayınlanıyorsa (eski Windows sürümleri `plat` duyurmaz). */
+function canSendUpdate(p) {
+  if (!p || isBlocked(p.fingerprint) || !state.update?.latest) return false;
+  if (!p.plat && p.os !== 'windows') return false;
+  return isNewerVersion(state.update.latest, p.version);
+}
+
+function updateServingText() {
+  const list = state.update?.serving || [];
+  if (!list.length) return '';
+  const names = { 'windows-x64': 'Windows', 'macos-universal': 'macOS', 'linux-x64-appimage': 'Linux AppImage', 'linux-x64-deb': 'Linux .deb' };
+  return `Bu cihaz ağa şu paketleri dağıtıyor: ${list.map((e) => { const [pl, v] = e.split('@'); return `${names[pl] || pl} v${v}`; }).join(', ')}.`;
+}
+
+function renderUpdateBar() {
+  const u = state.update || {};
+  const bar = $('#update-bar');
+  const offer = u.offer;
+  const version = offer?.version || u.available;
+  const show = !!u.platform && !!version && (u.installWanted || !!offer || !u.snoozed);
+  bar.hidden = !show;
+  if (!show) return;
+  const now = $('#update-now');
+  const later = $('#update-later');
+  let text;
+  if (u.installWanted && u.ready) {
+    text = `Nearby v${version} süren aktarım bitince kurulacak; uygulama birkaç saniyeliğine yeniden başlar.`;
+  } else if (u.installWanted) {
+    text = `Nearby v${version} indiriliyor; hazır olunca kurulacak.`;
+  } else if (offer) {
+    text = `${offer.fromName} size Nearby v${offer.version} güncellemesini gönderiyor. Güncellemek ister misiniz?`;
+  } else if (u.ready) {
+    text = `Nearby v${version} hazır. Güncellemek ister misiniz? Uygulama birkaç saniyeliğine yeniden başlar.`;
+  } else if (u.source === 'GitHub') {
+    text = `Nearby v${version} yayınlandı. Güncellemek ister misiniz?`;
+  } else {
+    text = `${u.source || 'Ağdaki bir cihaz'} Nearby v${version} kullanıyor. Siz de güncellemek ister misiniz?`;
   }
-};
-$('#update-later').onclick = async () => {
-  await api.invoke('postpone_update').catch(() => {});
-  state.updateDismissed = state.update?.ready;
+  $('#update-text').textContent = text;
+  now.hidden = !!u.installWanted;
+  later.textContent = u.installWanted ? 'Vazgeç' : 'Sonra';
+}
+
+/** "Güncelle": paket hazırsa kurar (uygulama yeniden başlar), değilse indirip hazır olunca kurar. */
+async function startUpdate() {
+  const now = $('#update-now');
+  now.disabled = true;
+  try {
+    const r = await call(state.update?.offer ? 'accept_update_offer' : 'install_update');
+    if (r === 'installing') now.textContent = 'Kuruluyor…';
+    else if (r === 'waiting') toast('Süren aktarım bitince güncellenecek', { type: 'info' });
+    else if (r === 'downloading') toast('Güncelleme indiriliyor; hazır olunca kurulacak', { type: 'info' });
+  } catch { /* toast gösterildi */ }
+  if (now.textContent !== 'Kuruluyor…') now.disabled = false;
+  state.update = await api.invoke('update_state').catch(() => state.update);
   renderUpdateBar();
-  toast('Güncelleme 2 saat ertelendi', { type: 'info' });
+}
+
+$('#update-now').onclick = startUpdate;
+$('#update-later').onclick = async () => {
+  const u = state.update || {};
+  const version = u.offer?.version || u.available || u.ready;
+  await api.invoke('postpone_update', { version }).catch(() => {});
+  state.update = await api.invoke('update_state').catch(() => state.update);
+  renderUpdateBar();
+  toast('Güncelleme yarına ertelendi; Ayarlar → Güncellemeler\'den istediğiniz zaman kurabilirsiniz', { type: 'info', timeout: 6000 });
 };
+
+/** Kişi kartındaki "Güncellemeyi gönder" (gerekirse paket önce ağdan ya da GitHub'dan alınır). */
+async function sendUpdateTo(peer, btn) {
+  btn.disabled = true;
+  const label = btn.innerHTML;
+  btn.innerHTML = `${ic.up}Hazırlanıyor…`;
+  try {
+    const r = await call('send_update', { peerId: peer.id });
+    toast(r.mode === 'auto'
+      ? `${peer.name} v${r.version} paketini ağdan kendiliğinden alıp kuracak (eski sürüm onay sormaz)`
+      : `${peer.name} kişisine v${r.version} güncellemesi teklif edildi; onaylarsa kurulacak`, { type: 'success', timeout: 6000 });
+  } catch { /* toast gösterildi */ }
+  btn.disabled = false;
+  btn.innerHTML = label;
+}
 
 async function importUpdate(path) {
   try {
@@ -2804,7 +2881,7 @@ async function importUpdate(path) {
     renderUpdateBar();
     toast(state.update.ready
       ? `v${state.update.ready} paketi doğrulandı. Ağdaki diğer cihazlara da dağıtılacak.`
-      : `v${state.update.serving} paketi doğrulandı ve ağa dağıtılıyor.`, { type: 'success', timeout: 7000 });
+      : 'Paket doğrulandı ve ağa dağıtılıyor.', { type: 'success', timeout: 7000 });
   } catch { /* toast gösterildi */ }
 }
 
@@ -6144,6 +6221,13 @@ async function init() {
     state.update = await api.invoke('update_state').catch(() => state.update);
     renderUpdateBar();
   });
+  api.listen('update-state', (e) => {
+    const before = state.update?.latest;
+    state.update = e.payload;
+    renderUpdateBar();
+    if (before !== state.update.latest) renderPeers();
+  });
+  api.listen('update-error', (e) => toast(e.payload.message, { type: 'error', timeout: 8000 }));
   api.listen('updated', (e) => toast(`Nearby güncellendi: v${e.payload.from} → v${e.payload.to}`, { type: 'success', timeout: 9000, action: 'Yenilikler', onAction: () => showReleaseNotes() }));
   api.listen('transfer', (e) => onTransfer(e.payload));
   api.listen('transfers', (e) => setTransfers(e.payload));
@@ -6325,10 +6409,13 @@ function createPreviewApi() {
   };
 
   snap.update = location.hash.includes('update')
-    ? { current: '1.2.0', ready: '1.2.1', serving: '1.2.1' }
-    : { current: '1.2.0', ready: null, serving: null };
+    ? { current: '1.2.0', platform: 'windows-x64', ready: '1.2.1', available: '1.2.1', source: null, latest: '1.2.1', serving: ['windows-x64@1.2.1'], offer: null, snoozed: false, online: true }
+    : location.hash.includes('offer')
+      ? { current: '1.2.0', platform: 'windows-x64', ready: null, available: '1.2.1', source: 'Ayşe', latest: '1.2.1', serving: [], offer: { fromFp: 'x', fromName: 'Ayşe', version: '1.2.1' }, snoozed: false, online: true }
+      : { current: '1.2.0', platform: 'windows-x64', ready: null, available: null, latest: '1.2.0', serving: [], offer: null, snoozed: false, online: true };
   snap.peers[0].version = '1.2.0';
   snap.peers[1].version = '1.1.0';
+  snap.peers[1].plat = 'windows-x64';
   snap.peers[0].status = 'focus';
   snap.peers[2].status = 'busy';
   // 3B görünüm önizlemesi: çizimdeki gibi alt sağ köşe bizim; Mehmet çevrimdışı ama koltuğu biliniyor.
@@ -6709,6 +6796,10 @@ function createPreviewApi() {
         const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
         return blob.arrayBuffer();
       }
+      if (cmd === 'send_update') return { version: snap.update.latest, mode: 'sent' };
+      if (cmd === 'install_update' || cmd === 'accept_update_offer') return 'downloading';
+      if (cmd === 'update_state') return snap.update;
+      if (cmd === 'postpone_update') { snap.update.snoozed = true; snap.update.offer = null; return null; }
       if (['screen_clip_cancel', 'screen_watch_stop', 'screen_ink', 'dock_set', 'screen_dismiss', 'phone_stop', 'show_window'].includes(cmd)) return null;
       if (cmd === 'update_settings') {
         if ('seat' in args) snap.settings.seat = args.seat;

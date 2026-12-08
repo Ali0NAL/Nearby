@@ -21,6 +21,8 @@ pub mod extras;
 pub mod screen;
 #[path = "phone.rs"]
 pub mod phone;
+#[path = "updates.rs"]
+pub mod updates;
 
 use crate::chat::{ChatMessage, ChatStore, ConversationSummary, FileRef, FileTransferRef, MsgStatus};
 use crate::config::{fingerprint, Identity, Settings, TrustedDevice};
@@ -29,6 +31,7 @@ use crate::protocol::*;
 use crate::resume::{files_signature, ResumeEntry, ResumeStore};
 use crate::tls;
 use crate::update::{self, PackageHeader, CURRENT_VERSION};
+pub use updates::UpdateStatus;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -90,8 +93,12 @@ pub struct Peer {
     pub blocked: bool,
     /// Karşı cihazın Nearby sürümü (eski sürümlerde boş).
     pub version: String,
-    /// Karşı cihazın dağıttığı güncelleme paketi sürümü.
+    /// Karşı cihazın dağıttığı Windows güncelleme paketi sürümü (eski sürümlerin duyurusu).
     pub pkg: String,
+    /// Dağıttığı paketler: "platform@sürüm" (eski sürümlerde boş).
+    pub pkgs: Vec<String>,
+    /// Kendi güncelleme platformu (eski sürümlerde boş).
+    pub plat: String,
     /// Karşı cihazın profil resmi özeti (yoksa boş).
     pub avatar: String,
     /// Sanal ofiste seçtiği koltuk (0 = seçmedi).
@@ -286,11 +293,7 @@ pub struct Node {
     chat_rate: Mutex<HashMap<String, VecDeque<Instant>>>,
     /// Sormadan kabul edilen resimlerin cihaz başına sayacı (diski doldurma girişimine karşı).
     image_rate: Mutex<HashMap<String, VecDeque<Instant>>>,
-    update_dir: PathBuf,
-    update_key: Mutex<Vec<u8>>,
-    update_pkg: Mutex<Option<PackageHeader>>,
-    update_fetching: AtomicBool,
-    update_failures: Mutex<HashMap<String, Instant>>,
+    upd: updates::Hub,
     outbox_in_flight: Mutex<HashSet<String>>,
     outbox_backoff: Mutex<HashMap<String, Instant>>,
     avatar_dir: PathBuf,
@@ -394,11 +397,7 @@ impl Node {
             chats: Mutex::new(chats),
             chat_rate: Mutex::new(HashMap::new()),
             image_rate: Mutex::new(HashMap::new()),
-            update_dir,
-            update_key: Mutex::new(update::public_key()),
-            update_pkg: Mutex::new(None),
-            update_fetching: AtomicBool::new(false),
-            update_failures: Mutex::new(HashMap::new()),
+            upd: updates::Hub::new(update_dir),
             outbox_in_flight: Mutex::new(HashSet::new()),
             outbox_backoff: Mutex::new(HashMap::new()),
             avatar_dir: config_dir.join("avatars"),
@@ -424,7 +423,7 @@ impl Node {
             conns_per_ip: Arc::new(Mutex::new(HashMap::new())),
             shutdown: CancellationToken::new(),
         });
-        node.load_cached_package();
+        node.load_cached_packages();
         let _ = std::fs::create_dir_all(&node.avatar_dir);
         node.load_avatars();
         let _ = std::fs::create_dir_all(&node.shares_dir);
@@ -497,6 +496,7 @@ impl Node {
     pub fn device_info(&self) -> DeviceInfo {
         // Ayarlar tek seferde okunur: yapı ifadesindeki kilit geçicileri ifade bitene kadar
         // yaşar, aynı kilidi ikinci kez almak kilitlenmeye yol açar.
+        let (pkg, pkgs, plat) = self.announce_update_fields();
         let (name, seat, work_avatar) = {
             let s = self.settings.lock().unwrap();
             (s.device_name.clone(), s.seat, s.work_avatar)
@@ -508,7 +508,9 @@ impl Node {
             fingerprint: self.identity.fingerprint.clone(),
             os: std::env::consts::OS.to_string(),
             version: CURRENT_VERSION.to_string(),
-            pkg: self.update_pkg.lock().unwrap().as_ref().map(|h| h.version.clone()).unwrap_or_default(),
+            pkg,
+            pkgs,
+            plat,
             avatar: self.my_avatar_hash(),
             seat,
             work_avatar,
@@ -516,203 +518,7 @@ impl Node {
         }
     }
 
-    // ───────────────────────────── Güncelleme ─────────────────────────────
-
-    fn package_path(&self) -> PathBuf {
-        self.update_dir.join("package.nbupdate")
-    }
-
-    fn update_key(&self) -> Vec<u8> {
-        self.update_key.lock().unwrap().clone()
-    }
-
-    /// Önbellekteki paketi yükler; kullanılan sürümden eskiyse siler.
-    fn load_cached_package(&self) {
-        let path = self.package_path();
-        if !path.exists() {
-            return;
-        }
-        match update::open_verified(&path, &self.update_key()) {
-            Ok((h, _)) if !update::is_newer(CURRENT_VERSION, &h.version) => {
-                *self.update_pkg.lock().unwrap() = Some(h);
-            }
-            _ => {
-                let _ = std::fs::remove_file(&path);
-            }
-        }
-    }
-
-    /// Kurulmayı bekleyen (çalışandan yeni) güncelleme sürümü.
-    pub fn pending_update(&self) -> Option<String> {
-        // Paketler Windows kurulum dosyası içerir: diğer sistemlerde kurulacak güncelleme yok
-        // (paket yine de ağdaki Windows cihazlara dağıtılır).
-        if !cfg!(windows) {
-            return None;
-        }
-        self.update_pkg
-            .lock()
-            .unwrap()
-            .as_ref()
-            .filter(|h| update::is_newer(&h.version, CURRENT_VERSION))
-            .map(|h| h.version.clone())
-    }
-
-    /// Dağıtılabilen paket sürümü (kurulu olanla aynı da olabilir).
-    pub fn cached_package_version(&self) -> Option<String> {
-        self.update_pkg.lock().unwrap().as_ref().map(|h| h.version.clone())
-    }
-
-    fn package_ready(&self, h: &PackageHeader) {
-        *self.update_pkg.lock().unwrap() = Some(h.clone());
-        if update::is_newer(&h.version, CURRENT_VERSION) {
-            self.emit("update-ready", json!({ "version": h.version }));
-        }
-    }
-
-    /// Yayıncının verdiği .nbupdate dosyasını doğrulayıp önbelleğe alır (ve dağıtmaya başlar).
-    pub fn import_update(&self, path: &Path) -> Result<PackageHeader, String> {
-        let key = self.update_key();
-        let (h, _) = update::open_verified(path, &key)?;
-        if update::is_newer(CURRENT_VERSION, &h.version) {
-            return Err(format!("Bu paket ({}) kullandığınız sürümden ({CURRENT_VERSION}) eski", h.version));
-        }
-        if let Some(cur) = self.cached_package_version() {
-            if !update::is_newer(&h.version, &cur) {
-                return if cur == h.version { Ok(h) } else { Err(format!("Zaten daha yeni bir paket var ({cur})")) };
-            }
-        }
-        let tmp = self.update_dir.join("import.tmp");
-        std::fs::copy(path, &tmp).map_err(|e| format!("Paket kopyalanamadı: {e}"))?;
-        let verified = update::open_verified(&tmp, &key);
-        if let Err(e) = verified {
-            let _ = std::fs::remove_file(&tmp);
-            return Err(e);
-        }
-        std::fs::rename(&tmp, self.package_path()).map_err(|e| e.to_string())?;
-        self.package_ready(&h);
-        Ok(h)
-    }
-
-    /// Gelen kutusu: `updates\inbox` klasörüne bırakılan .nbupdate paketlerini içe aktarır.
-    /// Yayın betiği (release.ps1) yeni paketi buraya koyar; böylece sürüm çıkarmak tek komuttur
-    /// ve güncelleme ağa kendiliğinden yayılır. İmza her zamanki gibi doğrulanır.
-    pub fn check_update_inbox(&self) {
-        let inbox = self.update_dir.join("inbox");
-        let Ok(entries) = std::fs::read_dir(&inbox) else { return };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if path.extension().and_then(|e| e.to_str()).map_or(true, |e| !e.eq_ignore_ascii_case("nbupdate")) {
-                continue;
-            }
-            match self.import_update(&path) {
-                Ok(h) => eprintln!("[nearby] gelen kutusundan güncelleme alındı: {}", h.version),
-                Err(e) => eprintln!("[nearby] gelen kutusundaki paket kullanılamadı ({}): {e}", path.display()),
-            }
-            let _ = std::fs::remove_file(&path);
-        }
-    }
-
-    /// Ağda daha yeni paket dağıtan bir cihaz varsa arka planda indirir.
-    pub fn check_for_updates(self: &Arc<Self>) {
-        if self.update_fetching.load(Ordering::Relaxed) {
-            return;
-        }
-        let cached = self.cached_package_version();
-        let best = self
-            .peers()
-            .into_iter()
-            .filter(|p| !p.blocked && update::is_newer(&p.pkg, CURRENT_VERSION))
-            .filter(|p| cached.as_ref().map_or(true, |c| update::is_newer(&p.pkg, c)))
-            .filter(|p| {
-                let fails = self.update_failures.lock().unwrap();
-                fails.get(&format!("{}@{}", p.fingerprint, p.pkg)).map_or(true, |t| t.elapsed() > Duration::from_secs(120))
-            })
-            .max_by_key(|p| update::parse_version(&p.pkg));
-        let Some(peer) = best else { return };
-        self.update_fetching.store(true, Ordering::Relaxed);
-        let node = self.clone();
-        tokio::spawn(async move {
-            if let Err(e) = node.fetch_update(&peer).await {
-                eprintln!("[nearby] güncelleme indirilemedi ({}): {e}", peer.name);
-                node.update_failures.lock().unwrap().insert(format!("{}@{}", peer.fingerprint, peer.pkg), Instant::now());
-                let _ = tokio::fs::remove_file(node.update_dir.join("download.tmp")).await;
-            }
-            node.update_fetching.store(false, Ordering::Relaxed);
-        });
-    }
-
-    async fn fetch_update(&self, peer: &Peer) -> Result<PackageHeader, String> {
-        let mut stream = self.connect(&self.candidates(peer), Some(peer.fingerprint.clone())).await?;
-        write_msg(&mut stream, &Message::UpdateRequest).await.map_err(|e| e.to_string())?;
-        let reply = timeout(Duration::from_secs(10), read_msg(&mut stream))
-            .await
-            .map_err(|_| "yanıt yok".to_string())?
-            .map_err(|e| e.to_string())?;
-        let header = match reply {
-            Message::UpdateOffer { header } => header,
-            Message::UpdateNone => return Err("karşı tarafta paket yok".into()),
-            _ => return Err("beklenmeyen yanıt".into()),
-        };
-        // İmzayı veri indirmeden önce kontrol et: sahte paket için tek bayt bile yazılmaz.
-        let key = self.update_key();
-        update::verify_header(&header, &key)?;
-        if !update::is_newer(&header.version, CURRENT_VERSION) {
-            return Err("paket yeni değil".into());
-        }
-
-        let tmp = self.update_dir.join("download.tmp");
-        let mut head = Vec::new();
-        update::write_header(&mut head, &header).map_err(|e| e.to_string())?;
-        let mut w = BufWriter::new(tokio::fs::File::create(&tmp).await.map_err(|e| e.to_string())?);
-        w.write_all(&head).await.map_err(|e| e.to_string())?;
-        let mut remaining = header.size;
-        let mut buf = vec![0u8; 256 * 1024];
-        while remaining > 0 {
-            let want = remaining.min(buf.len() as u64) as usize;
-            let n = timeout(Duration::from_secs(30), stream.read(&mut buf[..want]))
-                .await
-                .map_err(|_| "indirme durdu".to_string())?
-                .map_err(|e| e.to_string())?;
-            if n == 0 {
-                return Err("bağlantı erken kapandı".into());
-            }
-            w.write_all(&buf[..n]).await.map_err(|e| e.to_string())?;
-            remaining -= n as u64;
-        }
-        w.flush().await.map_err(|e| e.to_string())?;
-        drop(w.into_inner().into_std().await);
-
-        // Tam doğrulama (imza + SHA-256 + boyut), sonra önbelleğe al.
-        let (path, key2) = (tmp.clone(), key.clone());
-        let (verified, _) = tokio::task::spawn_blocking(move || update::open_verified(&path, &key2))
-            .await
-            .map_err(|e| e.to_string())??;
-        if verified != header {
-            return Err("başlık uyuşmuyor".into());
-        }
-        tokio::fs::rename(&tmp, self.package_path()).await.map_err(|e| e.to_string())?;
-        self.package_ready(&header);
-        Ok(header)
-    }
-
-    async fn serve_update(&self, wr: &mut SrvWrite) -> Result<(), String> {
-        let path = self.package_path();
-        let key = self.update_key();
-        let cached = tokio::task::spawn_blocking(move || update::open_verified(&path, &key).ok())
-            .await
-            .map_err(|e| e.to_string())?;
-        let Some((header, offset)) = cached else {
-            return write_msg(wr, &Message::UpdateNone).await.map_err(|e| e.to_string());
-        };
-        write_msg(wr, &Message::UpdateOffer { header: header.clone() }).await.map_err(|e| e.to_string())?;
-        let mut f = tokio::fs::File::open(self.package_path()).await.map_err(|e| e.to_string())?;
-        f.seek(std::io::SeekFrom::Start(offset)).await.map_err(|e| e.to_string())?;
-        let mut limited = f.take(header.size);
-        tokio::io::copy(&mut limited, wr).await.map_err(|e| e.to_string())?;
-        wr.flush().await.map_err(|e| e.to_string())?;
-        let _ = wr.shutdown().await;
-        Ok(())
-    }
+    // ───────────────────────────── Güncelleme (ayrıntılar: updates.rs) ─────────────────────────────
 
     /// Aktarım veya bekleyen istek varken güncelleme kurulmaz.
     /// Uygulama şu an yeniden başlatılmamalı mı (otomatik güncelleme bekler)? Süren aktarım, onay
@@ -727,11 +533,18 @@ impl Node {
     /// Kurulum dosyasını geçici klasöre çıkarır (yeniden doğrulayarak) ve yolunu döndürür.
     pub fn prepare_install(&self) -> Result<(PathBuf, String), String> {
         let version = self.pending_update().ok_or("Kurulacak güncelleme yok")?;
+        let platform = update::current_platform().ok_or("Bu kurulum kendini güncelleyemiyor")?;
         if self.is_busy() {
             return Err("Süren bir aktarım var; bitince güncellenecek".into());
         }
-        let out = std::env::temp_dir().join(format!("Nearby_{version}_setup.exe"));
-        update::extract_installer(&self.package_path(), &out, &self.update_key())?;
+        let name = match platform {
+            update::MACOS_UNIVERSAL => format!("Nearby_{version}.app.tar.gz"),
+            update::LINUX_APPIMAGE => format!("Nearby_{version}.AppImage"),
+            update::LINUX_DEB => format!("nearby_{version}.deb"),
+            _ => format!("Nearby_{version}_setup.exe"),
+        };
+        let out = std::env::temp_dir().join(name);
+        update::extract_installer(&self.upd.dir.join(format!("{platform}.nbupdate")), &out, &self.update_key())?;
         Ok((out, version))
     }
 
@@ -825,6 +638,8 @@ impl Node {
             *last = text;
         }
         self.emit("peers", payload);
+        // Önerilecek sürüm ve kişi kartlarındaki "Güncellemeyi gönder" eşlere bağlı.
+        self.emit_update_state();
     }
 
     pub fn upsert_peer(&self, mut d: DeviceInfo, ip: IpAddr, manual_addr: Option<String>) {
@@ -838,6 +653,10 @@ impl Node {
         }
         if update::parse_version(&d.pkg).is_none() {
             d.pkg.clear();
+        }
+        updates::sanitize_pkgs(&mut d.pkgs);
+        if !update::valid_platform(&d.plat) {
+            d.plat.clear();
         }
         if !avatar::valid_avatar_hash(&d.avatar) {
             d.avatar.clear();
@@ -879,6 +698,8 @@ impl Node {
                         || p.fingerprint != d.fingerprint
                         || p.version != d.version
                         || p.pkg != d.pkg
+                        || p.pkgs != d.pkgs
+                        || p.plat != d.plat
                         || p.avatar != d.avatar
                         || p.seat != d.seat
                         || p.work_avatar != d.work_avatar
@@ -889,6 +710,8 @@ impl Node {
                     p.status = d.status;
                     p.version = d.version;
                     p.pkg = d.pkg;
+                    p.pkgs = d.pkgs;
+                    p.plat = d.plat;
                     p.name = d.name;
                     p.ip = best;
                     p.port = d.port;
@@ -915,6 +738,8 @@ impl Node {
                             blocked: false,
                             version: d.version,
                             pkg: d.pkg,
+                            pkgs: d.pkgs,
+                            plat: d.plat,
                             avatar: d.avatar,
                             seat: d.seat,
                             work_avatar: d.work_avatar,
@@ -1240,7 +1065,15 @@ impl Node {
                 };
                 self.receive(rd, wr, addr.ip(), device, offer).await
             }
-            Message::UpdateRequest => self.serve_update(&mut wr).await,
+            Message::UpdateRequest => self.serve_update(&mut wr, update::WINDOWS_X64).await,
+            Message::UpdateRequestFor { platform } => self.serve_update(&mut wr, &platform).await,
+            Message::UpdatePush { device, version, platform } => {
+                if device.fingerprint != client_fp {
+                    return Err("cihaz kimliği sertifikayla eşleşmiyor".into());
+                }
+                let reply = self.accept_update_push(&client_fp, &device, &version, &platform);
+                write_msg(&mut wr, &reply).await.map_err(|e| e.to_string())
+            }
             Message::ShareUpdate { device, share } => {
                 if device.fingerprint != client_fp {
                     return Err("cihaz kimliği sertifikayla eşleşmiyor".into());
@@ -3562,12 +3395,13 @@ mod tests {
 
     impl Node {
         fn set_update_key(&self, k: Vec<u8>) {
-            *self.update_key.lock().unwrap() = k;
+            *self.upd.key.lock().unwrap() = k;
         }
     }
 
-    // Güncelleme paketi Windows kurulum dosyasıdır; diğer sistemlerde bekleyen güncelleme olmaz.
-    #[cfg(windows)]
+    const WIN: &str = update::WINDOWS_X64;
+    const APPIMAGE: &str = update::LINUX_APPIMAGE;
+
     #[tokio::test]
     async fn update_spreads_over_network_and_rejects_forgeries() {
         let tmp = tempfile::tempdir().unwrap();
@@ -3585,26 +3419,33 @@ mod tests {
 
         // Başka bir anahtarla imzalanmış (sahte) paket kabul edilmez.
         let evil = tmp.path().join("evil.nbupdate");
-        update::build_package(&installer, "99.0.0", &evil_sk, &evil).unwrap();
+        update::build_package(&installer, "99.0.0", WIN, &evil_sk, &evil).unwrap();
         assert!(alice.import_update(&evil).is_err());
         assert_eq!(alice.pending_update(), None);
 
         // Kullanılandan eski paket kabul edilmez (sürüm düşürme saldırısı).
         let old = tmp.path().join("old.nbupdate");
-        update::build_package(&installer, "0.0.1", &sk, &old).unwrap();
+        update::build_package(&installer, "0.0.1", WIN, &sk, &old).unwrap();
         assert!(alice.import_update(&old).is_err());
 
         // Gerçek paket: Alice yükler ve duyurmaya başlar.
         let pkg = tmp.path().join("real.nbupdate");
-        update::build_package(&installer, "99.0.0", &sk, &pkg).unwrap();
+        update::build_package(&installer, "99.0.0", WIN, &sk, &pkg).unwrap();
         alice.import_update(&pkg).unwrap();
         assert_eq!(alice.pending_update().as_deref(), Some("99.0.0"));
-        assert_eq!(alice.device_info().pkg, "99.0.0");
+        let info = alice.device_info();
+        assert_eq!(info.pkg, "99.0.0", "eski sürümler Windows paketini bu alandan tanır");
+        assert_eq!(info.pkgs, vec![format!("{WIN}@99.0.0")]);
+        assert_eq!(info.plat, WIN);
 
-        // Bob, Alice'in duyurusunu görünce paketi ağdan indirir.
+        // Bob, Alice'in duyurusunu görünce paketi ağdan indirir, ama kurmaz: önce önerir.
         bob.upsert_peer(alice.device_info(), IpAddr::V4(Ipv4Addr::LOCALHOST), None);
+        let st = bob.update_status();
+        assert_eq!(st.available.as_deref(), Some("99.0.0"));
+        assert_eq!(st.source.as_deref(), Some("alice"));
         bob.check_for_updates();
         wait_until(|| bob.pending_update().as_deref() == Some("99.0.0")).await;
+        assert!(!bob.install_wanted(), "onay olmadan kurulum istenmemeli");
         assert_eq!(bob.device_info().pkg, "99.0.0", "indiren cihaz da dağıtmaya başlamalı");
 
         // Carol paketi Alice'ten değil Bob'dan alır: güncelleme ağda yayılır.
@@ -3617,9 +3458,207 @@ mod tests {
         assert_eq!(version, "99.0.0");
         assert_eq!(std::fs::read(&setup).unwrap(), bytes);
         let _ = std::fs::remove_file(setup);
+
+        // "Sonra": bu sürüm önerilmez (paket yine dağıtılır).
+        carol.snooze_update("99.0.0");
+        assert!(carol.update_status().snoozed);
+        assert_eq!(carol.device_info().pkg, "99.0.0");
     }
 
-    #[cfg(windows)]
+    #[tokio::test]
+    async fn other_platform_packages_are_relayed_not_installed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (sk, pk) = update::generate_keypair().unwrap();
+        let alice = make_node(tmp.path(), "alice").await;
+        let bob = make_node(tmp.path(), "bob").await;
+        alice.set_update_key(pk.clone());
+        bob.set_update_key(pk);
+        let installer = tmp.path().join("Nearby.AppImage");
+        std::fs::write(&installer, vec![9u8; 80_000]).unwrap();
+        let pkg = tmp.path().join("l.nbupdate");
+        update::build_package(&installer, "99.0.0", APPIMAGE, &sk, &pkg).unwrap();
+        alice.import_update(&pkg).unwrap();
+        assert_eq!(alice.pending_update(), None, "başka platformun paketi kurulmaz");
+        assert_eq!(alice.device_info().pkg, "", "eski sürümlere Linux paketi Windows paketi gibi duyurulmaz");
+        assert_eq!(alice.device_info().pkgs, vec![format!("{APPIMAGE}@99.0.0")]);
+
+        // Bob (Windows) Linux paketini kendiliğinden indirmez...
+        bob.upsert_peer(alice.device_info(), IpAddr::V4(Ipv4Addr::LOCALHOST), None);
+        bob.check_for_updates();
+        sleep(Duration::from_millis(400)).await;
+        assert!(bob.device_info().pkgs.is_empty());
+
+        // ...ama bir Linux cihaza göndermek için isterse alır ve aktarır.
+        let v = bob.ensure_package(APPIMAGE, "1.0.0", "").await.unwrap();
+        assert_eq!(v, "99.0.0");
+        assert_eq!(bob.device_info().pkgs, vec![format!("{APPIMAGE}@99.0.0")]);
+        assert_eq!(bob.pending_update(), None);
+    }
+
+    #[tokio::test]
+    async fn legacy_peer_package_is_fetched_with_old_request() {
+        // 1.1.0 yalnızca `pkg` duyurur ve platformsuz UpdateRequest'i anlar.
+        let tmp = tempfile::tempdir().unwrap();
+        let (sk, pk) = update::generate_keypair().unwrap();
+        let alice = make_node(tmp.path(), "alice").await;
+        let bob = make_node(tmp.path(), "bob").await;
+        alice.set_update_key(pk.clone());
+        bob.set_update_key(pk);
+        let installer = tmp.path().join("setup.exe");
+        std::fs::write(&installer, vec![4u8; 60_000]).unwrap();
+        let pkg = tmp.path().join("w.nbupdate");
+        update::build_package(&installer, "99.0.0", WIN, &sk, &pkg).unwrap();
+        alice.import_update(&pkg).unwrap();
+
+        let legacy = DeviceInfo { pkgs: vec![], plat: String::new(), ..alice.device_info() };
+        bob.upsert_peer(legacy, IpAddr::V4(Ipv4Addr::LOCALHOST), None);
+        bob.check_for_updates();
+        wait_until(|| bob.pending_update().as_deref() == Some("99.0.0")).await;
+    }
+
+    #[tokio::test]
+    async fn update_offer_needs_consent() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (sk, pk) = update::generate_keypair().unwrap();
+        let alice = make_node(tmp.path(), "alice").await;
+        let bob = make_node(tmp.path(), "bob").await;
+        alice.set_update_key(pk.clone());
+        bob.set_update_key(pk);
+        introduce(&alice, &bob);
+        introduce(&bob, &alice);
+        let installer = tmp.path().join("setup.exe");
+        let bytes = vec![5u8; 70_000];
+        std::fs::write(&installer, &bytes).unwrap();
+        let pkg = tmp.path().join("w.nbupdate");
+        update::build_package(&installer, "99.0.0", WIN, &sk, &pkg).unwrap();
+        alice.import_update(&pkg).unwrap();
+
+        // Alice "Güncellemeyi gönder" der: Bob'a yalnızca teklif gider, hiçbir şey kurulmaz.
+        let bob_id = bob.identity.id.clone();
+        let (v, mode) = alice.send_update(&bob_id).await.unwrap();
+        assert_eq!((v.as_str(), mode), ("99.0.0", "sent"));
+        let offer = bob.update_status().offer.expect("teklif görünmeli");
+        assert_eq!((offer.from_name.as_str(), offer.version.as_str()), ("alice", "99.0.0"));
+        assert!(!bob.install_wanted());
+
+        // Bob kabul eder: paket teklif edenden indirilir, kurulum onaylanmış olur.
+        bob.accept_update_offer().unwrap();
+        assert!(bob.install_wanted());
+        assert!(bob.update_status().offer.is_none());
+        wait_until(|| bob.pending_update().as_deref() == Some("99.0.0")).await;
+        let (setup, _) = bob.prepare_install().unwrap();
+        assert_eq!(std::fs::read(&setup).unwrap(), bytes);
+        let _ = std::fs::remove_file(setup);
+
+        // Gereksiz (eski sürüm) ya da başka platformun teklifi reddedilir.
+        let dev = alice.device_info();
+        let fp = alice.identity.fingerprint.clone();
+        assert!(matches!(bob.accept_update_push(&fp, &dev, "0.0.1", WIN), Message::ChatReject { .. }));
+        assert!(matches!(bob.accept_update_push(&fp, &dev, "99.0.0", APPIMAGE), Message::ChatReject { .. }));
+        // Engellenen kişinin teklifi reddedilir.
+        bob.set_blocked(&fp, "alice", true);
+        assert!(matches!(bob.accept_update_push(&fp, &dev, "99.0.0", WIN), Message::ChatReject { .. }));
+        assert!(bob.update_status().offer.is_none());
+    }
+
+    /// Yayın sunucusu taklidi: /latest → yayın bilgisi, /a/<ad> → dosya.
+    fn fake_release_server(files: Vec<(String, Vec<u8>)>, tag: &str) -> String {
+        use std::io::{BufRead, BufReader, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let assets: Vec<Value> = files.iter().map(|(n, _)| json!({ "name": n, "browser_download_url": format!("{base}/a/{n}") })).collect();
+        let latest = json!({ "tag_name": tag, "assets": assets }).to_string().into_bytes();
+        std::thread::spawn(move || {
+            for conn in listener.incoming().flatten() {
+                let mut r = BufReader::new(conn.try_clone().unwrap());
+                let mut line = String::new();
+                r.read_line(&mut line).unwrap();
+                loop {
+                    let mut h = String::new();
+                    if r.read_line(&mut h).unwrap_or(0) <= 2 {
+                        break;
+                    }
+                }
+                let path = line.split_whitespace().nth(1).unwrap_or("").to_string();
+                let body = if path == "/latest" {
+                    Some(latest.clone())
+                } else {
+                    files.iter().find(|(n, _)| path == format!("/a/{n}")).map(|(_, b)| b.clone())
+                };
+                let mut w = conn;
+                match body {
+                    Some(b) => {
+                        let _ = write!(w, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", b.len());
+                        let _ = w.write_all(&b);
+                    }
+                    None => {
+                        let _ = write!(w, "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                    }
+                }
+            }
+        });
+        format!("{base}/latest")
+    }
+
+    #[tokio::test]
+    async fn online_release_is_downloaded_for_self_and_outdated_peers() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (sk, pk) = update::generate_keypair().unwrap();
+        let (evil, _) = update::generate_keypair().unwrap();
+        let alice = make_node(tmp.path(), "alice").await;
+        alice.set_update_key(pk);
+        let installer = tmp.path().join("setup.bin");
+        std::fs::write(&installer, vec![6u8; 120_000]).unwrap();
+        let build = |plat: &str, key: &[u8]| {
+            let out = tmp.path().join(format!("{plat}.nbupdate"));
+            update::build_package(&installer, "99.0.0", plat, key, &out).unwrap();
+            (update::asset_name("99.0.0", plat), std::fs::read(out).unwrap())
+        };
+        // Linux paketi sahte anahtarla imzalanmış: indirilmemeli.
+        let files = vec![build(WIN, &sk), build(APPIMAGE, &evil), build(update::LINUX_DEB, &sk)];
+        *alice.upd.release_api.lock().unwrap() = fake_release_server(files, "v99.0.0");
+
+        // Ağda eski sürümde iki Linux cihaz (AppImage ve .deb) ve sistemi bilinmeyen bir cihaz.
+        for (id, plat) in [("l1", APPIMAGE), ("l2", update::LINUX_DEB), ("x", "")] {
+            let dev = DeviceInfo {
+                id: id.into(),
+                name: id.into(),
+                port: 1,
+                fingerprint: id.repeat(64 / id.len()),
+                os: "linux".into(),
+                version: "1.0.0".into(),
+                plat: plat.into(),
+                ..Default::default()
+            };
+            alice.upsert_peer(dev, IpAddr::V4(Ipv4Addr::LOCALHOST), None);
+        }
+
+        let n = alice.clone();
+        tokio::task::spawn_blocking(move || n.online_check()).await.unwrap().unwrap();
+        assert_eq!(alice.pending_update().as_deref(), Some("99.0.0"));
+        let mut have = alice.device_info().pkgs;
+        have.sort();
+        assert_eq!(have, vec![format!("{}@99.0.0", update::LINUX_DEB), format!("{WIN}@99.0.0")]);
+        let st = alice.update_status();
+        assert_eq!(st.latest, "99.0.0");
+        assert!(!st.install_wanted, "internetten inen paket de onaysız kurulmaz");
+    }
+
+    #[tokio::test]
+    async fn legacy_cached_package_is_migrated() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (sk, pk) = update::generate_keypair().unwrap();
+        let alice = make_node(tmp.path(), "alice").await;
+        alice.set_update_key(pk);
+        let installer = tmp.path().join("setup.exe");
+        std::fs::write(&installer, vec![2u8; 10_000]).unwrap();
+        update::build_package(&installer, "99.0.0", WIN, &sk, &alice.upd.dir.join("package.nbupdate")).unwrap();
+        alice.load_cached_packages();
+        assert_eq!(alice.pending_update().as_deref(), Some("99.0.0"));
+        assert!(!alice.upd.dir.join("package.nbupdate").exists());
+        assert!(alice.upd.dir.join(format!("{WIN}.nbupdate")).exists());
+    }
+
     #[tokio::test]
     async fn update_inbox_imports_signed_and_drops_forged() {
         let tmp = tempfile::tempdir().unwrap();
@@ -3627,19 +3666,19 @@ mod tests {
         let (evil, _) = update::generate_keypair().unwrap();
         let alice = make_node(tmp.path(), "alice").await;
         alice.set_update_key(pk);
-        let inbox = alice.update_dir.join("inbox");
+        let inbox = alice.upd.dir.join("inbox");
         std::fs::create_dir_all(&inbox).unwrap();
         let installer = tmp.path().join("setup.exe");
         std::fs::write(&installer, vec![3u8; 50_000]).unwrap();
 
         // Sahte imzalı paket içe alınmaz ve gelen kutusundan silinir.
-        update::build_package(&installer, "99.0.0", &evil, &inbox.join("sahte.nbupdate")).unwrap();
+        update::build_package(&installer, "99.0.0", WIN, &evil, &inbox.join("sahte.nbupdate")).unwrap();
         alice.check_update_inbox();
         assert_eq!(alice.pending_update(), None);
         assert_eq!(std::fs::read_dir(&inbox).unwrap().count(), 0);
 
         // Gerçek paket içe alınır ve dağıtılmaya başlanır.
-        update::build_package(&installer, "99.0.0", &sk, &inbox.join("Nearby-99.0.0.nbupdate")).unwrap();
+        update::build_package(&installer, "99.0.0", WIN, &sk, &inbox.join("Nearby-99.0.0.nbupdate")).unwrap();
         alice.check_update_inbox();
         assert_eq!(alice.pending_update().as_deref(), Some("99.0.0"));
         assert_eq!(alice.device_info().pkg, "99.0.0");
@@ -3657,11 +3696,11 @@ mod tests {
         let installer = tmp.path().join("setup.exe");
         std::fs::write(&installer, vec![1u8; 100_000]).unwrap();
         let pkg = tmp.path().join("p.nbupdate");
-        update::build_package(&installer, "99.0.0", &sk, &pkg).unwrap();
+        update::build_package(&installer, "99.0.0", WIN, &sk, &pkg).unwrap();
         alice.import_update(&pkg).unwrap();
 
         // Alice'in diskindeki paket sonradan bozulursa (veya kurcalanırsa) dağıtılmaz.
-        let cached = alice.package_path();
+        let cached = alice.package_path(WIN);
         let mut data = std::fs::read(&cached).unwrap();
         let last = data.len() - 1;
         data[last] ^= 0xFF;
@@ -3671,7 +3710,7 @@ mod tests {
         bob.check_for_updates();
         sleep(Duration::from_millis(800)).await;
         assert_eq!(bob.pending_update(), None);
-        assert!(!bob.package_path().exists());
+        assert!(!bob.package_path(WIN).exists());
     }
 
     #[tokio::test]

@@ -8,8 +8,12 @@
 # 1. (-Version verilirse) sürüm numarasını tauri.conf.json ve Cargo.toml'da günceller
 # 2. Kurulum dosyasını derler ve gizli anahtarla imzalı güncelleme paketini üretir
 # 3. İkisini .\release\ klasörüne koyar
-# 4. Paketi bu bilgisayardaki Nearby'a verir. Nearby önce kendini günceller, sonra paketi
-#    ağdaki herkese dağıtır. Her bilgisayar, süren aktarımı yoksa ~1 dakika içinde kendini kurar.
+# 4. Paketi bu bilgisayardaki Nearby'a verir. Nearby paketi ağdaki herkese dağıtır; her
+#    bilgisayarda "Güncelle / Sonra" önerisi çıkar, kullanıcı onaylayınca kurulur.
+#
+# Not: GitHub'da vX.Y.Z etiketiyle yayınlanan sürümün paketlerini (tüm platformlar) iş akışı
+# zaten imzalar; internete bağlı bir Nearby onları alıp ağa yayar. Bu betik yalnızca Windows
+# paketini, internetsiz ya da yayın öncesi dağıtım için üretir.
 #    O an kapalı olan bilgisayarlar açılınca güncellemeyi alır.
 
 param(
@@ -69,8 +73,8 @@ try {
     $out = Join-Path $root "release"
     New-Item -ItemType Directory -Force $out | Out-Null
     Copy-Item $setup $out -Force
-    $pkg = Join-Path $out "Nearby-$version.nbupdate"
-    .\target\release\nearby-release.exe package $setup $version $Key $pkg
+    $pkg = Join-Path $out "Nearby-$version-windows-x64.nbupdate"
+    .\target\release\nearby-release.exe package $setup $version $Key $pkg windows-x64
     if ($LASTEXITCODE) { throw "Paketleme başarısız" }
 }
 finally {
@@ -78,23 +82,23 @@ finally {
 }
 
 # Paketi bu bilgisayardaki Nearby'ın gelen kutusuna koy: uygulama imzayı doğrulayıp içe alır,
-# kendini günceller ve paketi ağdaki herkese dağıtır. Elle sürüklemeye gerek kalmaz.
+# paketi ağdaki herkese dağıtır (kurulum her cihazda kullanıcı onayıyla). Elle sürüklemeye gerek kalmaz.
 $appData = Join-Path $env:APPDATA "io.github.ali0nal.nearby"
 if (Test-Path $appData) {
     $inbox = Join-Path $appData "updates\inbox"
     New-Item -ItemType Directory -Force $inbox | Out-Null
     Copy-Item $pkg $inbox -Force
     Write-Host ""
-    Write-Host "Paket Nearby'a verildi. Bu bilgisayar ~1 dakika içinde $version'a geçer," -ForegroundColor Green
-    Write-Host "ardından güncelleme ağdaki tüm Nearby'lara kendiliğinden yayılır." -ForegroundColor Green
+    Write-Host "Paket Nearby'a verildi ve ağdaki Nearby'lara yayılıyor. Her cihazda (bu bilgisayar dahil)" -ForegroundColor Green
+    Write-Host "'Güncelle / Sonra' önerisi çıkar; kurulum kullanıcı onaylayınca yapılır." -ForegroundColor Green
     Write-Host "Kimin güncellendiğini cihaz kartlarındaki sürüm numarasından görebilirsiniz."
 } else {
     Write-Host ""
     Write-Host "Bu bilgisayarda Nearby kurulu değil: paketi dağıtmak için" -ForegroundColor Yellow
-    Write-Host "release\Nearby-$version.nbupdate dosyasını bir Nearby penceresine sürükleyin." -ForegroundColor Yellow
+    Write-Host "release\Nearby-$version-windows-x64.nbupdate dosyasını bir Nearby penceresine sürükleyin." -ForegroundColor Yellow
 }
 
 Write-Host ""
 Write-Host "Dosyalar:" -ForegroundColor Green
 Write-Host "  Elle kurulum (eski sürümler / yeni bilgisayar): release\Nearby_${version}_x64-setup.exe"
-Write-Host "  Ağ güncellemesi                             : release\Nearby-$version.nbupdate"
+Write-Host "  Ağ güncellemesi                             : release\Nearby-$version-windows-x64.nbupdate"

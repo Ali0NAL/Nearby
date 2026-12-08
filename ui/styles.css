@@ -531,6 +531,10 @@ body.dragging .picked { border-color: var(--accent); background: var(--accent-so
 .badge svg { width: 11px; height: 11px; }
 .badge.trusted { background: var(--success-soft); color: var(--success); }
 .badge.manual { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+/* Kişi kartında "Güncellemeyi gönder" (karşı taraf eski sürümdeyse). */
+.badge.send-update { background: var(--accent-soft); color: var(--accent); border: 0; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.badge.send-update:hover { filter: brightness(1.05); }
+.badge.send-update:disabled { opacity: .6; cursor: progress; }
 .peer .actions { display: flex; gap: 6px; margin-top: 10px; width: 100%; }
 .peer .actions .btn { flex: 1; }
 .peer .corner { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }

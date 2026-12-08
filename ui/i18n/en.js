@@ -1001,12 +1001,46 @@ export default {
   "Çıkarılan kurulum dosyası doğrulanamadı": "The extracted installer couldn't be verified",
   "Anahtar üretilemedi": "Couldn't generate a key",
   "Anahtar okunamadı": "Couldn't read the key",
-  "Geçersiz gizli anahtar": "Invalid private key"
+  "Geçersiz gizli anahtar": "Invalid private key",
+  "Güncelle": "Update",
+  "Güncellemeyi gönder": "Send update",
+  "Ağdaki bir cihaz": "A device on the network",
+  "Yeni sürümü internetten (GitHub) denetle": "Check for new versions online (GitHub)",
+  "İnternete bağlıysa imzalı paketi indirip ağdaki Nearby'lara da yayar. Kapalıyken güncellemeler yalnızca ağdaki diğer cihazlardan gelir.": "When online, downloads the signed package and also shares it with Nearby devices on the network. When off, updates only come from other devices on the network.",
+  "Yeni sürüm görülünce size sorulur; siz \"Güncelle\" demeden hiçbir şey kurulmaz. Paketler yalnızca yayıncının dijital imzası doğrulanırsa kabul edilir.": "You're asked when a new version is seen; nothing is installed until you click \"Update\". Packages are accepted only if the publisher's digital signature checks out.",
+  "Süren aktarım bitince güncellenecek": "Will update when the current transfer finishes",
+  "Güncelleme indiriliyor; hazır olunca kurulacak": "Downloading the update; it will be installed when ready",
+  "Güncelleme yarına ertelendi; Ayarlar → Güncellemeler'den istediğiniz zaman kurabilirsiniz": "Update postponed until tomorrow; you can install it any time from Settings → Updates",
+  "Paket doğrulandı ve ağa dağıtılıyor.": "Package verified and being shared on the network.",
+  "Bu kurulum kendini güncelleyemiyor; yeni sürümü elle kurun": "This installation can't update itself; install the new version manually",
+  "Bu kurulum kendini güncelleyemiyor": "This installation can't update itself",
+  "Bu kişiyi engellediniz": "You blocked this person",
+  "Bu cihazın sistemi için güncelleme paketi yayınlanmıyor": "No update packages are published for this device's system",
+  "Bu cihaz zaten güncel": "This device is already up to date",
+  "Bu cihaz sizden gelenleri kabul etmiyor": "This device doesn't accept anything from you",
+  "Teklif reddedildi": "Offer declined",
+  "Bu cihaza uygun güncelleme paketi bulunamadı. Ağda paketi olan ya da internete bağlı bir Nearby gerekiyor": "No suitable update package found for this device. A Nearby that has the package or is online is needed",
+  "Bu cihaz için daha yeni bir paket bulunamadı": "No newer package was found for this device",
+  "Kurulum iptal edildi ya da yetki verilmedi": "Installation was cancelled or not authorized",
+  "Nearby bir .app paketinden çalışmıyor": "Nearby isn't running from an .app bundle",
+  "Bu sistemde otomatik kurulum desteklenmiyor": "Automatic installation isn't supported on this system",
+  "Bilinmeyen paket platformu": "Unknown package platform",
+  "Paket kopyalanırken değişti": "The package changed while being copied",
+  "AppImage yolu bulunamadı": "AppImage path not found",
+  "Güncelleme teklifi": "Update offer"
  },
  "patterns": [
   [
    "Güncellemeler ağdaki diğer Nearby'lardan otomatik gelir ve yalnızca yayıncının dijital imzası doğrulanırsa kurulur\\.\\s+Bu cihaz v(.+?) paketini ağa dağıtıyor\\.",
    "Updates arrive automatically from other Nearby apps on the network and are installed only if the publisher's digital signature checks out. This device is sharing the v$1 package on the network."
+  ],
+  [
+   "Nearby v(\\S+) hazır\\. Güncellemek ister misiniz\\? Uygulama birkaç saniyeliğine yeniden başlar\\.",
+   "Nearby v$1 is ready. Do you want to update? The app restarts for a few seconds."
+  ],
+  [
+   "Nearby v(\\S+) süren aktarım bitince kurulacak; uygulama birkaç saniyeliğine yeniden başlar\\.",
+   "Nearby v$1 will be installed when the current transfer finishes; the app restarts for a few seconds."
   ],
   [
    "Güvenli bağlantı kurulamadı: (.*?)Cihaz kimliği eşleşmiyor \\(parmak izi farklı\\)(.*?) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
@@ -1029,12 +1063,20 @@ export default {
    "$1 wants your seat, “$2”. Move to another seat?"
   ],
   [
+   "Ağdaki bir cihaz Nearby v(\\S+) kullanıyor\\. Siz de güncellemek ister misiniz\\?",
+   "A device on the network uses Nearby v$1. Do you want to update too?"
+  ],
+  [
    "(.+?) artık sizin yeriniz\\. Diğer bilgisayarlarda da burada görüneceksiniz\\.",
    "$1 is now your seat. You'll appear here on other computers too."
   ],
   [
    "Panodakini gönder \\((.+?)\\): metin, ekran görüntüsü veya kopyalanan dosyalar",
    "Send clipboard ($1): text, screenshot or copied files"
+  ],
+  [
+   "(.+) size Nearby v(\\S+) güncellemesini gönderiyor\\. Güncellemek ister misiniz\\?",
+   "$1 is sending you the Nearby v$2 update. Do you want to update?"
   ],
   [
    "(\\d+)/(\\d+) kişi aldı · (\\d+) gönderiliyor · (\\d+) kişi çevrimdışı · gelince gönderilecek",
@@ -1061,12 +1103,20 @@ export default {
    "Connection timed out ($1) · reconnecting ($2/$3)"
   ],
   [
+   "(.+) kişisine v(\\S+) güncellemesi teklif edildi; onaylarsa kurulacak",
+   "Offered the v$2 update to $1; it will be installed if they accept"
+  ],
+  [
    "Güvenli bağlantı kurulamadı \\(zaman aşımı\\) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
    "Couldn't establish a secure connection (timed out) · reconnecting ($1/$2)"
   ],
   [
    "Güvenli bağlantı kurulamadı: (.+?) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
    "Couldn't establish a secure connection: $1 · reconnecting ($2/$3)"
+  ],
+  [
+   "(.+) Nearby v(\\S+) kullanıyor\\. Siz de güncellemek ister misiniz\\?",
+   "$1 uses Nearby v$2. Do you want to update too?"
   ],
   [
    "(.+?) artık güvenilir: gönderdikleri sormadan kabul edilecek",
@@ -1109,6 +1159,10 @@ export default {
    "1 file added to the shared folder; sending to members"
   ],
   [
+   "(.+) eski sürümü \\(v(\\S+)\\) kullanıyor\\. Onaylarsa v(\\S+) kurulur\\.",
+   "$1 is on an older version (v$2). If they accept, v$3 will be installed."
+  ],
+  [
    "1 dosya “(.+?)” klasörüne eklendi; üyelere gönderiliyor",
    "1 file added to “$1”; sending to members"
   ],
@@ -1137,6 +1191,14 @@ export default {
    "No confirmation from the recipient · reconnecting ($1/$2)"
   ],
   [
+   "Nearby v(\\S+) yayınlandı\\. Güncellemek ister misiniz\\?",
+   "Nearby v$1 has been released. Do you want to update?"
+  ],
+  [
+   "Bu cihaza uygun güncelleme paketi bulunamadı \\((.+)\\)",
+   "No suitable update package found for this device ($1)"
+  ],
+  [
    "Durumunuzu değiştirmek için tıklayın · (.*?) · port (.*?)",
    "Click to change your status · $1 · port $2"
   ],
@@ -1147,6 +1209,22 @@ export default {
   [
    "Bağlanılamadı \\((.+?)\\): (.+?) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
    "Couldn't connect ($1): $2 · reconnecting ($3/$4)"
+  ],
+  [
+   "pkexec çalıştırılamadı \\((.+)\\); paketi elle kurun: (.+)",
+   "Couldn't run pkexec ($1); install the package manually: $2"
+  ],
+  [
+   "Nearby v(\\S+) indiriliyor; hazır olunca kurulacak\\.",
+   "Downloading Nearby v$1; it will be installed when ready."
+  ],
+  [
+   "(.+) v(\\S+) paketini ağdan kendiliğinden alıp kuracak \\(eski sürüm onay sormaz\\)",
+   "$1 will fetch and install v$2 from the network automatically (older versions don't ask)"
+  ],
+  [
+   "(.+) klasörüne yazılamıyor; yeni sürümü elle kurun",
+   "Can't write to $1; install the new version manually"
   ],
   [
    "(\\d+) sn içinde yanıt verin · (\\d+) istek daha bekliyor",
@@ -1162,6 +1240,10 @@ export default {
   ],
   [
    "Bu paket \\((.+?)\\) kullandığınız sürümden \\((.+?)\\) eski",
+   "This package ($1) is older than your version ($2)"
+  ],
+  [
+   "Bu paket \\((\\S+)\\) kullandığınız sürümden \\((\\S+)\\) eski",
    "This package ($1) is older than your version ($2)"
   ],
   [
@@ -1191,6 +1273,10 @@ export default {
   [
    "Favori emojin (.+?)\\. Her şeyi o anlatıyor\\.",
    "Your favorite emoji: $1. Says it all."
+  ],
+  [
+   "Bu cihaz ağa şu paketleri dağıtıyor: (.+)\\.",
+   "This device shares these packages on the network: $1."
   ],
   [
    "Çok fazla yanlış deneme\\. (\\d+) sn bekleyin",
@@ -1467,6 +1553,10 @@ export default {
   [
    "Nearby güncellendi: v(.+?) → v(.+)",
    "Nearby updated: v$1 → v$2"
+  ],
+  [
+   "Güncelleme indirilemedi: (.+)",
+   "Couldn't download the update: $1"
   ],
   [
    "(.+?) kişiye gönderim başladı",
@@ -2303,6 +2393,10 @@ export default {
   [
    "Masa (\\d+)",
    "Table $1"
+  ],
+  [
+   "v(\\S+) var",
+   "v$1 available"
   ],
   [
    "Dün (.+?)",
