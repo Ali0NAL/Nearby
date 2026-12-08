@@ -1,0 +1,71 @@
+[package]
+name = "nearby"
+version = "1.0.0"
+description = "Aynı ağdaki bilgisayarlar arasında hızlı ve güvenli dosya transferi"
+authors = ["Ali ONAL"]
+license = "GPL-3.0-only"
+edition = "2021"
+default-run = "nearby"
+
+[lib]
+name = "nearby_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "logging", "tls12"] }
+rcgen = { version = "0.13", default-features = false, features = ["ring", "pem", "crypto"] }
+socket2 = { version = "0.5", features = ["all"] }
+if-addrs = "0.13"
+uuid = { version = "1", features = ["v4"] }
+sha2 = "0.10"
+ring = "0.17"
+base64 = "0.22"
+hex = "0.4"
+walkdir = "2"
+# Dosya bütünlüğü doğrulaması (aktarım sırasında akış halinde hesaplanır).
+blake3 = "1"
+# Sıkıştırılabilir dosyalarda blok blok sıkıştırma (metin, log, CSV, kaynak kod...).
+zstd = "0.13"
+# "Panoyu gönder": metin, ekran görüntüsü ve kopyalanan dosyalar.
+arboard = "3"
+png = "0.18"
+# Her yerden hızlı gönderim ve ekran görüntüsü kısayolları.
+tauri-plugin-global-shortcut = "2"
+# Telefon bağlantısı: QR kod (SVG).
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+# Ekran paylaşımı: ekranı JPEG olarak sıkıştırıp gönder. Ekran yakalama (xcap) yalnızca Windows
+# ve macOS'ta; Linux'ta xcap'in PipeWire zinciri derlenmediğinden ekran paylaşımı kapalıdır.
+jpeg-encoder = { version = "0.7", features = ["simd"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+xcap = "0.9"
+
+[target.'cfg(windows)'.dependencies]
+# Bildirime tıklanınca uygulamayı açabilmek için (notification eklentisi tıklamayı bildirmiyor).
+tauri-winrt-notification = "0.8.1"
+# Gezgin sağ tık menüsü ("Nearby ile gönder") için kullanıcı kayıt defteri (HKCU).
+winreg = "0.55"
+# Kenar bırakma alanında sürüklemenin tarayıcı penceresine ulaşması için (lib.rs: fix_drop_targets).
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Ole", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

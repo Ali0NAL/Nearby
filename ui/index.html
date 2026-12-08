@@ -1,0 +1,396 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nearby</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" id="brand-logo" aria-hidden="true">
+        <svg viewBox="7 7.5 46 46"><rect x="21" y="14" width="8" height="36" rx="2" fill="#5b4fd1"/><rect x="21" y="14" width="21" height="8" rx="2" fill="#5b4fd1"/><polygon class="lg-arrow" points="41,11 51,18 41,25" fill="#5b4fd1"/><rect x="21" y="29" width="16" height="7" rx="2" fill="#5b4fd1"/><rect class="lg-line" x="9" y="16.5" width="8" height="3" rx="1.5" fill="#a49bf5"/><rect class="lg-line lg-line2" x="12" y="31" width="5" height="3" rx="1.5" fill="#a49bf5"/></svg>
+      </div>
+      <span>Nearby</span>
+    </div>
+    <div class="me" id="me" title="Durumunuzu değiştirmek için tıklayın" role="button" tabindex="0">
+      <span class="avatar xs" id="me-avatar" aria-hidden="true"></span>
+      <span class="pulse" aria-hidden="true"></span>
+      <span class="me-name" id="me-name">…</span>
+      <span class="me-ip" id="me-ip"></span>
+      <span class="me-status" id="me-status"></span>
+    </div>
+    <div class="top-actions">
+      <button class="btn soft small office-btn" id="btn-office" title="3B görünüm: kim nerede oturuyor, kim kime ne gönderiyor">
+        <svg viewBox="0 0 24 24"><path d="M3 10h18l-1.5 2.5h-15z"/><path d="M6 12.5V20M18 12.5V20"/><circle cx="8" cy="5.5" r="1.8"/><circle cx="16" cy="5.5" r="1.8"/></svg>3B
+      </button>
+      <button class="btn soft small screen-btn" id="btn-screen" title="Ekranınızı seçtiğiniz kişilerle paylaşın (birden fazla kişi aynı anda izleyebilir)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V7M9.5 9.5 12 7l2.5 2.5"/></svg><span>Ekranı paylaş</span>
+      </button>
+      <button class="icon-btn" id="btn-phone" title="Telefondan / telefona dosya (QR kod)">
+        <svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-lock" title="Uygulamayı kilitle">
+        <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-downloads" title="İndirilenler klasörünü aç">
+        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-settings" title="Ayarlar">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="share-bar" id="share-bar" hidden>
+    <span class="rec-dot" aria-hidden="true"></span>
+    <span id="share-bar-text">Ekranınız paylaşılıyor</span>
+    <span class="spacer"></span>
+    <button class="btn ghost small" id="share-bar-add">Kişi ekle</button>
+    <button class="btn small" id="share-bar-stop">Paylaşımı durdur</button>
+  </div>
+
+  <div class="update-bar" id="update-bar" hidden>
+    <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+    <span id="update-text"></span>
+    <span class="spacer"></span>
+    <button class="btn small" id="update-now">Şimdi güncelle</button>
+    <button class="btn ghost small" id="update-later">Sonra</button>
+  </div>
+
+  <main class="layout">
+    <section class="panel peers-panel">
+      <div class="panel-head">
+        <h2>Kişiler <span class="count" id="peer-count">0</span><span class="count-off" id="peer-count-off" hidden></span></h2>
+        <div class="head-actions">
+          <button class="btn soft small" id="btn-batch" hidden title="Aynı dosyaları birden fazla kişiye gönder">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 4.8a3.2 3.2 0 0 1 0 6.4M18 13.8c2 .7 3 2.5 3 5.2"/></svg>Toplu gönder
+          </button>
+          <button class="btn ghost small" id="btn-add-peer">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>IP ile ekle
+          </button>
+        </div>
+      </div>
+      <div class="peers-scroll" id="peers-scroll">
+        <section class="peer-section" id="fav-section" hidden>
+          <div class="section-label"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Favoriler<span class="sl-sub">en çok çalıştığınız kişiler</span></div>
+          <div class="peers favs" id="favs"></div>
+        </section>
+        <section class="peer-section">
+          <div class="section-label" id="all-label" hidden>Diğer kişiler</div>
+          <div class="peers" id="peers"></div>
+        </section>
+      </div>
+      <div class="empty" id="peers-empty" hidden>
+        <div class="radar" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+        <h3>Ağdaki bilgisayarlar aranıyor…</h3>
+        <p>Diğer bilgisayarlarda da Nearby açık olmalı. Birkaç saniye içinde burada görünürler.</p>
+        <p class="muted small">Görünmüyorsa <a href="#" id="link-add-peer">IP adresiyle ekleyin</a>. Bu bilgisayarın adresi: <b id="empty-ip">—</b></p>
+      </div>
+      <div class="peers-foot">
+        <p class="hint" id="drop-hint">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+          Dosya veya klasörleri bir cihazın üzerine sürükleyip bırakın · Ctrl+V ile panodakini gönderin
+        </p>
+        <!-- Geliştirme kutusu: fikir / hata bildirimi (herkese açık) -->
+        <button class="gk-launch" id="btn-feedback" title="Bir sonraki sürüm için fikrinizi ya da karşılaştığınız hatayı yazın (herkes görür)">
+          <span class="gk-launch-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></span>
+          <span class="gk-launch-txt"><b>Geliştirme kutusu</b><small>Fikir ya da hata yaz</small></span>
+          <span class="tab-badge" id="feedback-badge" hidden>0</span>
+        </button>
+      </div>
+    </section>
+
+    <aside class="panel side-panel">
+      <!-- Sekmeler -->
+      <div class="panel-head tabs-head" id="tabs-head">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="transfers" role="tab">Aktarımlar</button>
+          <button class="tab" data-tab="chats" role="tab">Mesajlar <span class="tab-badge" id="chat-badge" hidden>0</span></button>
+          <button class="tab" data-tab="shares" role="tab">Klasörler</button>
+          <button class="tab" data-tab="polls" role="tab">Oylama <span class="tab-badge" id="poll-badge" hidden>0</span></button>
+        </div>
+      </div>
+
+      <div class="tab-body" id="tab-transfers">
+        <div class="convs-head"><button class="btn ghost small" id="btn-clear" hidden title="Biten aktarımları geçmişten sil">Geçmişi temizle</button></div>
+        <div class="transfers" id="transfers"></div>
+        <div class="empty small-empty" id="transfers-empty">
+          <svg viewBox="0 0 24 24" class="empty-icon"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+          <h3>Henüz aktarım yok</h3>
+          <p>Gönderdiğiniz ve aldığınız dosyalar burada görünecek.</p>
+        </div>
+      </div>
+
+      <div class="tab-body" id="tab-chats" hidden>
+        <div class="convs-head">
+          <!-- Tüm sohbetlerde arama (metin ve dosya adları) -->
+          <label class="conv-search" id="conv-search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+            <input id="conv-search" type="search" placeholder="Tüm sohbetlerde ara…" autocomplete="off" spellcheck="false" />
+          </label>
+          <button class="btn soft small" id="btn-new-group" title="Yeni grup">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M19 8v6M16 11h6"/></svg><span>Yeni grup</span>
+          </button>
+        </div>
+        <div class="search-hits" id="search-hits" hidden></div>
+        <div class="convs" id="convs"></div>
+        <div class="empty small-empty" id="convs-empty">
+          <svg viewBox="0 0 24 24" class="empty-icon"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+          <h3>Henüz mesaj yok</h3>
+          <p>Bir cihazın kartındaki mesaj butonuyla sohbet başlatın. Mesajlar şifreli olarak doğrudan karşı bilgisayara gider.</p>
+        </div>
+      </div>
+
+      <div class="tab-body" id="tab-shares" hidden>
+        <div class="convs-head">
+          <button class="btn soft small" id="btn-new-share">
+            <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg>Yeni ortak klasör
+          </button>
+        </div>
+        <div class="convs" id="shares"></div>
+        <div class="empty small-empty" id="shares-empty">
+          <svg viewBox="0 0 24 24" class="empty-icon"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <h3>Henüz ortak klasör yok</h3>
+          <p>Ortak klasöre eklenen dosyalar, eklediğiniz kişilerin bilgisayarına otomatik olarak kopyalanır. İsterseniz şifre koyabilirsiniz.</p>
+        </div>
+      </div>
+
+      <div class="tab-body" id="tab-polls" hidden>
+        <div class="convs-head">
+          <button class="btn soft small" id="btn-new-poll">
+            <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Yeni oylama
+          </button>
+        </div>
+        <div class="convs" id="polls"></div>
+        <div class="empty small-empty" id="polls-empty">
+          <svg viewBox="0 0 24 24" class="empty-icon"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <h3>Henüz oylama yok</h3>
+          <p>Bir soru sorun, seçenekleri yazın, oy vermesini istediğiniz kişileri ekleyin. Onlara bildirim gider, sonucu herkes görür.</p>
+        </div>
+      </div>
+
+      <!-- Açık oylama -->
+      <div class="chat-view" id="poll-view" hidden>
+        <div class="chat-head">
+          <button class="icon-btn sm" id="poll-back" title="Geri"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></button>
+          <div class="avatar sm folder" id="poll-icon"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+          <div class="chat-who">
+            <div class="chat-name">Oylama</div>
+            <div class="chat-status" id="poll-status"></div>
+          </div>
+          <button class="icon-btn sm" id="poll-remove" title="Listeden kaldır">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+          </button>
+        </div>
+        <div class="poll-body">
+          <h3 class="poll-question" id="poll-question"></h3>
+          <div class="poll-meta" id="poll-meta"></div>
+          <div class="poll-options" id="poll-options"></div>
+          <div class="poll-voters" id="poll-voters"></div>
+        </div>
+        <div class="poll-foot" id="poll-foot"></div>
+      </div>
+
+      <!-- Açık ortak klasör -->
+      <div class="chat-view" id="share-view" hidden>
+        <div class="chat-head">
+          <button class="icon-btn sm" id="share-back" title="Geri"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></button>
+          <div class="avatar sm folder" id="share-icon"></div>
+          <div class="chat-who">
+            <div class="chat-name" id="share-name"></div>
+            <div class="chat-status" id="share-status"></div>
+          </div>
+          <button class="icon-btn sm" id="share-members" title="Üyeler ve ayarlar">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 4.8a3.2 3.2 0 0 1 0 6.4M18 13.8c2 .7 3 2.5 3 5.2"/></svg>
+          </button>
+          <button class="icon-btn sm" id="share-open" title="Klasörü Gezgin'de aç">
+            <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1"/><path d="M3 7v10a2 2 0 0 0 2 2h12l4-8H7l-4 8"/></svg>
+          </button>
+          <button class="icon-btn sm" id="share-leave" title="Klasörü sil">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+          </button>
+        </div>
+        <div class="share-locked" id="share-locked" hidden>
+          <svg viewBox="0 0 24 24" class="empty-icon"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <h3>Bu klasör şifreli</h3>
+          <p>Dosyaları görmek için klasörü oluşturan kişinin verdiği şifreyi girin. Şifre yalnızca bir kez sorulur.</p>
+          <div class="row">
+            <input class="input" type="password" id="share-pass" placeholder="Şifre" autocomplete="off" />
+            <button class="btn" id="share-unlock">Kilidi aç</button>
+          </div>
+          <div class="err" id="share-err"></div>
+        </div>
+        <div class="share-body" id="share-body">
+          <div class="share-tools">
+            <input class="input" id="share-search" placeholder="Dosya ara…" spellcheck="false" />
+            <button class="btn soft small" id="share-add-files" title="Dosya ekle">
+              <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>Ekle
+            </button>
+            <button class="btn ghost small" id="share-add-folder" title="Bilgisayardan klasör ekle">
+              <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg>
+            </button>
+            <button class="btn ghost small" id="share-mkdir" title="Seçili klasörün içinde yeni (boş) klasör oluştur">
+              <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M15 10.5v5M12.5 13h5" stroke-width="2.2"/></svg>Yeni klasör
+            </button>
+          </div>
+          <div class="share-loc" id="share-loc"></div>
+          <div class="share-files" id="share-files"></div>
+          <div class="composer-note" id="share-note">Dosyaları bir klasörün üzerine sürükleyip bırakabilir veya Gezgin'de klasöre kopyalayabilirsiniz.</div>
+        </div>
+      </div>
+
+      <!-- Açık sohbet -->
+      <div class="chat-view" id="chat-view" hidden>
+        <div class="chat-head">
+          <button class="icon-btn sm" id="chat-back" title="Geri"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></button>
+          <div class="avatar sm" id="chat-avatar"></div>
+          <div class="chat-who">
+            <div class="chat-name" id="chat-name"></div>
+            <div class="chat-status" id="chat-status"></div>
+          </div>
+          <button class="icon-btn sm" id="chat-members" title="Grup üyeleri" hidden>
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 4.8a3.2 3.2 0 0 1 0 6.4M18 13.8c2 .7 3 2.5 3 5.2"/></svg>
+          </button>
+          <div class="chat-more">
+            <button class="icon-btn sm" id="chat-more" title="Diğer">
+              <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+            </button>
+            <div class="chat-more-menu" id="chat-more-menu" hidden>
+              <button class="icon-btn sm" id="chat-search" title="Sohbette ara (Ctrl+F)">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              </button>
+              <button class="icon-btn sm" id="chat-leave" title="Gruptan ayrıl" hidden>
+                <svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>
+              </button>
+              <button class="icon-btn sm" id="chat-block" title="Engelle"></button>
+              <button class="icon-btn sm" id="chat-clear" title="Sohbet geçmişini sil">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="chat-searchbar" id="chat-searchbar" hidden>
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="chat-search-input" placeholder="Bu sohbette ara…" spellcheck="false" autocomplete="off" />
+          <span class="sr-count" id="chat-search-count"></span>
+          <button class="icon-btn sm" id="chat-search-prev" title="Önceki (Shift+Enter)"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+          <button class="icon-btn sm" id="chat-search-next" title="Sonraki (Enter)"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+          <button class="icon-btn sm" id="chat-search-close" title="Kapat (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="pin-bar" id="pin-bar" hidden></div>
+        <div class="messages" id="messages"></div>
+        <div class="reply-bar" id="reply-bar" hidden>
+          <div class="rb-line"></div>
+          <div class="rb-body"><div class="rb-title" id="reply-title"></div><div class="rb-text" id="reply-text"></div></div>
+          <button class="icon-btn sm" id="reply-cancel" title="Vazgeç (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="mention-pop" id="mention-pop" hidden></div>
+        <div class="composer" id="composer-wrap">
+          <!-- Yazı alanı ve araçlar tek kutuda: dar panelde yazıya yer kalsın (dar ekranda araçlar alta iner). -->
+          <div class="composer-field">
+            <textarea id="composer" rows="1" maxlength="4000" placeholder="Mesaj yazın…" spellcheck="true"></textarea>
+            <div class="composer-tools">
+              <button class="attach-btn" id="chat-emoji" title="Emoji ekle">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/></svg>
+              </button>
+              <button class="attach-btn" id="chat-shot" title="Ekran görüntüsü al, üzerine çiz ve gönder">
+                <svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button class="attach-btn" id="chat-attach" title="Dosya gönder (ya da dosyaları sohbete sürükleyin)">
+                <svg viewBox="0 0 24 24"><path d="M20 11.5 12.4 19a5 5 0 0 1-7.1-7.1l7.8-7.8a3.3 3.3 0 0 1 4.7 4.7l-7.8 7.8a1.7 1.7 0 0 1-2.4-2.4l7.1-7.1"/></svg>
+              </button>
+            </div>
+          </div>
+          <button class="send-btn" id="chat-send" title="Gönder (Enter)">
+            <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="composer-note" id="composer-note"></div>
+        <div class="emoji-pop" id="emoji-pop" hidden></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 3B görünüm: ağdaki herkesin oturduğu sanal oda -->
+  <section class="office-screen" id="office-screen" hidden>
+    <div class="office-stage" id="office-stage"></div>
+    <div class="office-hud office-tl">
+      <button class="icon-btn sm" id="office-close" title="3B görünümden çık (Esc)"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></button>
+      <div>
+        <h2>3B görünüm</h2>
+        <div class="office-sub" id="office-sub"></div>
+      </div>
+    </div>
+    <div class="office-hud office-tr">
+      <button class="btn soft small" id="office-seat" title="Masada oturduğunuz yeri seçin; diğer bilgisayarlarda da orada görünürsünüz">
+        <svg viewBox="0 0 24 24"><path d="M7 4h10v7H7z"/><path d="M5 11h14v3H5zM8 14v6M16 14v6"/></svg>Koltuğumu seç
+      </button>
+      <button class="icon-btn" id="office-home" title="Kamerayı başa al">
+        <svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg>
+      </button>
+    </div>
+    <div class="office-pick" id="office-pick" hidden>
+      <span>Boş koltuğa tıklayıp oturun · birinin koltuğunu istemek için dolu koltuğa tıklayın</span>
+      <button class="btn ghost small" id="office-unseat">Koltuktan kalk</button>
+      <button class="btn small" id="office-pick-done">Bitti</button>
+    </div>
+    <div class="office-feed" id="office-feed" aria-live="polite"></div>
+    <div class="office-hint" id="office-hint">Sürükleyerek döndürün · sağ tuşla kaydırın · tekerlekle yakınlaşın · kişiye tıklayıp yazın · dosyayı kişinin üstüne bırakın</div>
+    <div class="office-error" id="office-error" hidden></div>
+  </section>
+
+  <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+    <div class="drop-msg" id="drop-msg">Bir cihazın üzerine bırakın</div>
+  </div>
+
+  <!-- Ekran izleme -->
+  <section class="screen-viewer" id="screen-viewer" hidden>
+    <div class="sv-head">
+      <span class="rec-dot" aria-hidden="true"></span>
+      <div class="sv-title" id="sv-title"></div>
+      <span class="sv-info" id="sv-info"></span>
+      <span class="spacer"></span>
+      <div class="sv-ink" id="sv-ink" hidden>
+        <button class="sv-pen" id="sv-pen" title="Ekrana çiz (D): çizdiğiniz, paylaşanın ekranında birkaç saniye görünür">✏️ <span>Çiz</span></button>
+        <div class="sv-colors" id="sv-colors" role="radiogroup" aria-label="Kalem rengi"></div>
+        <button class="icon-btn sm" id="sv-ink-clear" title="Çizimlerimi sil">🧽</button>
+      </div>
+      <button class="btn ghost small" id="sv-fit" title="Sığdır / gerçek boyut">Gerçek boyut</button>
+      <button class="icon-btn sm" id="sv-full" title="Tam ekran (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button class="icon-btn sm" id="sv-close" title="İzlemeyi bırak (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sv-stage" id="sv-stage">
+      <img id="sv-img" alt="" draggable="false" />
+      <canvas class="sv-ink-canvas" id="sv-ink-canvas"></canvas>
+      <div class="sv-wait" id="sv-wait">Bağlanılıyor…</div>
+    </div>
+  </section>
+
+  <div class="modal-root" id="modal-root"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="avatars/presets.js"></script>
+    <!-- Uygulama kilidi (PIN) -->
+  <div class="lock-screen" id="lock-screen" hidden>
+    <div class="lock-card">
+      <div class="logo big" aria-hidden="true"><svg viewBox="7 7.5 46 46"><rect x="21" y="14" width="8" height="36" rx="2" fill="#5b4fd1"/><rect x="21" y="14" width="21" height="8" rx="2" fill="#5b4fd1"/><polygon points="41,11 51,18 41,25" fill="#5b4fd1"/><rect x="21" y="29" width="16" height="7" rx="2" fill="#5b4fd1"/><rect x="9" y="16.5" width="8" height="3" rx="1.5" fill="#a49bf5"/><rect x="12" y="31" width="5" height="3" rx="1.5" fill="#a49bf5"/></svg></div>
+      <h2>Nearby kilitli</h2>
+      <p class="muted">Devam etmek için 4 haneli PIN'inizi girin</p>
+      <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i></div>
+      <input id="pin-input" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN" />
+      <div class="err" id="pin-err"></div>
+      <div class="pin-pad" id="pin-pad">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <span></span><button data-k="0">0</button><button data-k="back" title="Sil">⌫</button>
+      </div>
+      <button class="link-btn" id="pin-forgot">PIN'imi unuttum</button>
+    </div>
+  </div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
