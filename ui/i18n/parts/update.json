@@ -29,25 +29,83 @@
     "Paket kopyalanırken değişti": "The package changed while being copied",
     "Kurulacak güncelleme yok": "No update to install",
     "AppImage yolu bulunamadı": "AppImage path not found",
-    "Güncelleme teklifi": "Update offer"
+    "Güncelleme teklifi": "Update offer",
+    "Eski sürümdeki kişiye kartından güncelleme teklif et.": "Offer the update to someone on an older version from their card.",
+    "Onaylı güncelleme": "Update with consent",
+    "Yeni sürüm sessizce kurulmaz; Güncelle ya da Sonra deyin.": "New versions no longer install silently; choose Update or Later.",
+    "Mac ve Linux": "Mac and Linux",
+    "Güncellemeler artık macOS ve Linux’ta da kurulur.": "Updates now install on macOS and Linux too.",
+    "Yeni kurulum": "New installer",
+    "Windows için yenilenen kurulum ekranı.": "A redesigned installer for Windows."
   },
   "patterns": [
-    ["Nearby v(\\S+) süren aktarım bitince kurulacak; uygulama birkaç saniyeliğine yeniden başlar\\.", "Nearby v$1 will be installed when the current transfer finishes; the app restarts for a few seconds."],
-    ["Nearby v(\\S+) indiriliyor; hazır olunca kurulacak\\.", "Downloading Nearby v$1; it will be installed when ready."],
-    ["(.+) size Nearby v(\\S+) güncellemesini gönderiyor\\. Güncellemek ister misiniz\\?", "$1 is sending you the Nearby v$2 update. Do you want to update?"],
-    ["Nearby v(\\S+) hazır\\. Güncellemek ister misiniz\\? Uygulama birkaç saniyeliğine yeniden başlar\\.", "Nearby v$1 is ready. Do you want to update? The app restarts for a few seconds."],
-    ["Nearby v(\\S+) yayınlandı\\. Güncellemek ister misiniz\\?", "Nearby v$1 has been released. Do you want to update?"],
-    ["Ağdaki bir cihaz Nearby v(\\S+) kullanıyor\\. Siz de güncellemek ister misiniz\\?", "A device on the network uses Nearby v$1. Do you want to update too?"],
-    ["(.+) Nearby v(\\S+) kullanıyor\\. Siz de güncellemek ister misiniz\\?", "$1 uses Nearby v$2. Do you want to update too?"],
-    ["(.+) eski sürümü \\(v(\\S+)\\) kullanıyor\\. Onaylarsa v(\\S+) kurulur\\.", "$1 is on an older version (v$2). If they accept, v$3 will be installed."],
-    ["(.+) v(\\S+) paketini ağdan kendiliğinden alıp kuracak \\(eski sürüm onay sormaz\\)", "$1 will fetch and install v$2 from the network automatically (older versions don't ask)"],
-    ["(.+) kişisine v(\\S+) güncellemesi teklif edildi; onaylarsa kurulacak", "Offered the v$2 update to $1; it will be installed if they accept"],
-    ["v(\\S+) var", "v$1 available"],
-    ["Bu cihaz ağa şu paketleri dağıtıyor: (.+)\\.", "This device shares these packages on the network: $1."],
-    ["Bu cihaza uygun güncelleme paketi bulunamadı \\((.+)\\)", "No suitable update package found for this device ($1)"],
-    ["Güncelleme indirilemedi: (.+)", "Couldn't download the update: $1"],
-    ["(.+) klasörüne yazılamıyor; yeni sürümü elle kurun", "Can't write to $1; install the new version manually"],
-    ["pkexec çalıştırılamadı \\((.+)\\); paketi elle kurun: (.+)", "Couldn't run pkexec ($1); install the package manually: $2"],
-    ["Bu paket \\((\\S+)\\) kullandığınız sürümden \\((\\S+)\\) eski", "This package ($1) is older than your version ($2)"]
+    [
+      "Nearby v(\\S+) süren aktarım bitince kurulacak; uygulama birkaç saniyeliğine yeniden başlar\\.",
+      "Nearby v$1 will be installed when the current transfer finishes; the app restarts for a few seconds."
+    ],
+    [
+      "Nearby v(\\S+) indiriliyor; hazır olunca kurulacak\\.",
+      "Downloading Nearby v$1; it will be installed when ready."
+    ],
+    [
+      "(.+) size Nearby v(\\S+) güncellemesini gönderiyor\\. Güncellemek ister misiniz\\?",
+      "$1 is sending you the Nearby v$2 update. Do you want to update?"
+    ],
+    [
+      "Nearby v(\\S+) hazır\\. Güncellemek ister misiniz\\? Uygulama birkaç saniyeliğine yeniden başlar\\.",
+      "Nearby v$1 is ready. Do you want to update? The app restarts for a few seconds."
+    ],
+    [
+      "Nearby v(\\S+) yayınlandı\\. Güncellemek ister misiniz\\?",
+      "Nearby v$1 has been released. Do you want to update?"
+    ],
+    [
+      "Ağdaki bir cihaz Nearby v(\\S+) kullanıyor\\. Siz de güncellemek ister misiniz\\?",
+      "A device on the network uses Nearby v$1. Do you want to update too?"
+    ],
+    [
+      "(.+) Nearby v(\\S+) kullanıyor\\. Siz de güncellemek ister misiniz\\?",
+      "$1 uses Nearby v$2. Do you want to update too?"
+    ],
+    [
+      "(.+) eski sürümü \\(v(\\S+)\\) kullanıyor\\. Onaylarsa v(\\S+) kurulur\\.",
+      "$1 is on an older version (v$2). If they accept, v$3 will be installed."
+    ],
+    [
+      "(.+) v(\\S+) paketini ağdan kendiliğinden alıp kuracak \\(eski sürüm onay sormaz\\)",
+      "$1 will fetch and install v$2 from the network automatically (older versions don't ask)"
+    ],
+    [
+      "(.+) kişisine v(\\S+) güncellemesi teklif edildi; onaylarsa kurulacak",
+      "Offered the v$2 update to $1; it will be installed if they accept"
+    ],
+    [
+      "v(\\S+) var",
+      "v$1 available"
+    ],
+    [
+      "Bu cihaz ağa şu paketleri dağıtıyor: (.+)\\.",
+      "This device shares these packages on the network: $1."
+    ],
+    [
+      "Bu cihaza uygun güncelleme paketi bulunamadı \\((.+)\\)",
+      "No suitable update package found for this device ($1)"
+    ],
+    [
+      "Güncelleme indirilemedi: (.+)",
+      "Couldn't download the update: $1"
+    ],
+    [
+      "(.+) klasörüne yazılamıyor; yeni sürümü elle kurun",
+      "Can't write to $1; install the new version manually"
+    ],
+    [
+      "pkexec çalıştırılamadı \\((.+)\\); paketi elle kurun: (.+)",
+      "Couldn't run pkexec ($1); install the package manually: $2"
+    ],
+    [
+      "Bu paket \\((\\S+)\\) kullandığınız sürümden \\((\\S+)\\) eski",
+      "This package ($1) is older than your version ($2)"
+    ]
   ]
 }

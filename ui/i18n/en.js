@@ -1027,7 +1027,14 @@ export default {
   "Bilinmeyen paket platformu": "Unknown package platform",
   "Paket kopyalanırken değişti": "The package changed while being copied",
   "AppImage yolu bulunamadı": "AppImage path not found",
-  "Güncelleme teklifi": "Update offer"
+  "Güncelleme teklifi": "Update offer",
+  "Eski sürümdeki kişiye kartından güncelleme teklif et.": "Offer the update to someone on an older version from their card.",
+  "Onaylı güncelleme": "Update with consent",
+  "Yeni sürüm sessizce kurulmaz; Güncelle ya da Sonra deyin.": "New versions no longer install silently; choose Update or Later.",
+  "Mac ve Linux": "Mac and Linux",
+  "Güncellemeler artık macOS ve Linux’ta da kurulur.": "Updates now install on macOS and Linux too.",
+  "Yeni kurulum": "New installer",
+  "Windows için yenilenen kurulum ekranı.": "A redesigned installer for Windows."
  },
  "patterns": [
   [

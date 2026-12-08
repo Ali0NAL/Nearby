@@ -5850,6 +5850,16 @@ const NOTE_TAGS = {
 
 const RELEASE_NOTES = [
   {
+    version: '1.2.0',
+    date: '9 Aralık 2026',
+    items: [
+      { tag: 'new', art: 'delivered', title: 'Güncellemeyi gönder', text: 'Eski sürümdeki kişiye kartından güncelleme teklif et.' },
+      { tag: 'better', art: 'shield', title: 'Onaylı güncelleme', text: 'Yeni sürüm sessizce kurulmaz; Güncelle ya da Sonra deyin.' },
+      { tag: 'better', art: 'windowSize', title: 'Mac ve Linux', text: 'Güncellemeler artık macOS ve Linux’ta da kurulur.' },
+      { tag: 'new', art: 'uiRefresh', title: 'Yeni kurulum', text: 'Windows için yenilenen kurulum ekranı.' },
+    ],
+  },
+  {
     version: '1.1.0',
     date: '9 Aralık 2026',
     items: [

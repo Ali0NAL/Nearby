@@ -1,7 +1,7 @@
 [package]
 name = "nearby-setup"
 # Kurulumun sürümü uygulamanınkiyle aynı tutulur (release.ps1 ikisini birlikte günceller).
-version = "1.1.0"
+version = "1.2.0"
 description = "Nearby kurulum aracı"
 authors = ["RareLabStudios"]
 license = "GPL-3.0-only"
