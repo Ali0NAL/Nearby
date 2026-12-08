@@ -509,7 +509,7 @@ a.dl svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;str
 .note svg{width:15px;height:15px;flex-shrink:0;margin-top:1px;stroke:currentColor;fill:none;stroke-width:1.8}
 </style></head><body>
 <header>
-<div class="logo" aria-hidden="true"><svg viewBox="7 7.5 46 46"><rect x="21" y="14" width="8" height="36" rx="2" fill="#5b4fd1"/><rect x="21" y="14" width="21" height="8" rx="2" fill="#5b4fd1"/><polygon points="41,11 51,18 41,25" fill="#5b4fd1"/><rect x="21" y="29" width="16" height="7" rx="2" fill="#5b4fd1"/><rect x="9" y="16.5" width="8" height="3" rx="1.5" fill="#a49bf5"/><rect x="12" y="31" width="5" height="3" rx="1.5" fill="#a49bf5"/></svg></div>
+<div class="logo" aria-hidden="true"><svg viewBox="8 8 48 48"><g fill="none" stroke-linecap="round" stroke-width="4.5"><path class="lg-w2" d="M26.5 17.3A17 17 0 0 1 26.5 46.7M37.5 17.3A17 17 0 0 0 37.5 46.7" stroke="#a49bf5"/><path class="lg-w1" d="M23 23.3A10 10 0 0 1 23 40.7M41 23.3A10 10 0 0 0 41 40.7" stroke="#5b4fd1"/></g><circle class="lg-dl" cx="16" cy="32" r="5.5" fill="#5b4fd1"/><circle class="lg-dr" cx="48" cy="32" r="5.5" fill="#5b4fd1"/></svg></div>
 <div style="min-width:0"><h1>{{NAME}}</h1><small>Nearby · aynı Wi-Fi ağı</small></div>
 </header>
 <main>

@@ -1637,17 +1637,15 @@ body.dragging .peer.drop-target { border-style: solid; border-color: var(--accen
 .logo.big svg { width: 38px; height: 38px; }
 .incoming-head .logo.big { flex-shrink: 0; display: grid; place-items: center; }
 
-/* Logo hover: çapraz dönme yok. Hafifçe yükselir; F'nin oku öne atılır, hız çizgileri
-   geriye kayar (marka hareketi). Basılı tutarken (holding) devreye girmez. */
-.logo .lg-arrow, .logo .lg-line { transition: transform .35s var(--ease-spring); }
-.brand:hover .logo:not(.holding) { transform: translateY(-1.5px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 4px 12px rgba(0, 0, 0, .16); }
-.brand:hover .logo:not(.holding) .lg-arrow { transform: translateX(2.5px); }
-.brand:hover .logo:not(.holding) .lg-line { transform: translateX(-3px); }
-.brand:hover .logo:not(.holding) .lg-line2 { transform: translateX(-2px); }
+/* Logo hover: hafifçe yükselir, iki nokta birbirine yaklaşır, dış dalgalar parlar (marka hareketi). */
+.logo .lg-dl, .logo .lg-dr, .logo .lg-w2 { transition: transform .35s var(--ease-spring), opacity .35s; }
+.brand:hover .logo { transform: translateY(-1.5px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 4px 12px rgba(0, 0, 0, .16); }
+.brand:hover .logo .lg-dl { transform: translateX(2px); }
+.brand:hover .logo .lg-dr { transform: translateX(-2px); }
+.brand:hover .logo .lg-w2 { opacity: .7; }
 @media (prefers-reduced-motion: reduce) {
-  .logo, .logo .lg-arrow, .logo .lg-line { transition: none; }
-  .brand:hover .logo:not(.holding) { transform: none; }
-  .brand:hover .logo:not(.holding) .lg-arrow, .brand:hover .logo:not(.holding) .lg-line { transform: none; }
+  .logo, .logo .lg-dl, .logo .lg-dr, .logo .lg-w2 { transition: none; }
+  .brand:hover .logo, .brand:hover .logo .lg-dl, .brand:hover .logo .lg-dr { transform: none; }
 }
 
 /* ─── Sürüm notları: "Nerede?" ve "Sizden gelenler" ─── */
