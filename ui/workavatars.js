@@ -1,4 +1,4 @@
-// İş modu profil resimleri: 20 sade, kurumsal portre (SVG, dosya gerektirmez).
+// Çizim profil resimleri: 20 sade portre (SVG, dosya gerektirmez).
 // Her biri bir numarayla (1..20) seçilir; numara keşif duyurusuyla diğer cihazlara gider
 // (arka uçta `work_avatar`, `protocol::WORK_AVATARS` ile aynı sayı).
 

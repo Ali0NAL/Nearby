@@ -1,0 +1,560 @@
+{
+  "exact": {
+    "uzun süredir görülmedi": "not seen in a while",
+    "az önce çıktı": "left just now",
+    "Kişi": "Person",
+    "Favorilerden çıkar": "Remove from favorites",
+    "Favorilere ekle": "Add to favorites",
+    "Güveni kaldır (her gönderimde sorulsun)": "Remove trust (ask for every transfer)",
+    "Güvenilir yap (gönderdikleri sormadan kabul edilsin)": "Mark as trusted (accept their files without asking)",
+    "Listeden kaldır": "Remove from list",
+    "Çevrimiçi": "Online",
+    "Çevrimdışı": "Offline",
+    "Mesaj ve dosyalarınız kişi Nearby'ı açınca kendiliğinden iletilir": "Your messages and files are delivered automatically when they open Nearby",
+    "Engellendi": "Blocked",
+    "Güvenilir": "Trusted",
+    "Elle eklendi": "Added manually",
+    "Dosya gönder": "Send file",
+    "Dosya gönder (kişi açılınca gönderilir)": "Send file (sent when they come online)",
+    "Dosya": "File",
+    "Klasör gönder": "Send folder",
+    "Klasör gönder (kişi açılınca gönderilir)": "Send folder (sent when they come online)",
+    "Klasör": "Folder",
+    "Mesaj gönder": "Send message",
+    "Mesaj bırak: kişi açılınca iletilir": "Leave a message: delivered when they come online",
+    "açılınca gönderilecek": "will send when online",
+    "Gönderildi": "Sent",
+    "Panodakini gönder": "Send clipboard",
+    "Kısa metin mesaj olarak, ekran görüntüsü ve kopyalanan dosyalar dosya olarak gider.": "Short text goes as a message; screenshots and copied files go as files.",
+    "Alıcılar": "Recipients",
+    "Tümünü seç": "Select all",
+    "Hiçbirini seçme": "Select none",
+    "Vazgeç": "Cancel",
+    "Gönder": "Send",
+    "Ağda gönderilecek cihaz yok": "No devices on the network to send to",
+    "Toplu gönder": "Send to many",
+    "Aynı dosyaları birden fazla kişiye gönderin. Her alıcı kendi ekranında ayrıca onaylar.": "Send the same files to several people. Each recipient approves on their own screen.",
+    "Gönderilecekler": "To send",
+    "Dosya ekle": "Add files",
+    "Klasör ekle": "Add folder",
+    "Ağda gönderilebilecek cihaz yok": "No devices on the network to send to",
+    "Listeden çıkar": "Remove from list",
+    "Dosya veya klasörleri buraya sürükleyin": "Drag files or folders here",
+    "ya da aşağıdan ekleyin": "or add them below",
+    "Gönderilecek klasörler": "Folders to send",
+    "Gönderilecek dosyalar": "Files to send",
+    "IP adresiyle cihaz ekle": "Add device by IP address",
+    "Otomatik bulunamayan bir bilgisayarı adresiyle ekleyin. Adresi o bilgisayardaki Nearby'ın üst çubuğunda görebilirsiniz.": "Add a computer that wasn't found automatically by its address. You can see the address in the top bar of Nearby on that computer.",
+    "Adres": "Address",
+    "ör. 192.168.1.40": "e.g. 192.168.1.40",
+    "Farklı bir port kullanıyorsa: 192.168.1.40:47317": "If it uses a different port: 192.168.1.40:47317",
+    "Bağlan ve ekle": "Connect and add",
+    "Bağlanılıyor…": "Connecting…",
+    "Karşı tarafın onayı bekleniyor…": "Waiting for the other side to accept…",
+    "Hazırlanıyor…": "Preparing…",
+    "Alındı": "Received",
+    "Gönderildi · kaldığı yerden devam edildi": "Sent · resumed",
+    "Alındı · kaldığı yerden devam edildi": "Received · resumed",
+    "Duraklatıldı · devam ettirince kaldığı yerden sürer": "Paused · resumes where it left off",
+    "Reddedildi": "Declined",
+    "İptal edildi": "Cancelled",
+    "Başarısız oldu": "Failed",
+    "Bugün": "Today",
+    "Dün": "Yesterday",
+    "Duraklat (alıcıdaki yarım dosyalar korunur)": "Pause (partial files are kept on the recipient's side)",
+    "İptal et": "Cancel",
+    "Devam ettir": "Resume",
+    "Klasörde göster": "Show in folder",
+    "Tekrar gönder": "Send again",
+    "Tekrar dene (alıcıda yarım kaldıysa kaldığı yerden devam eder)": "Retry (continues where it left off if partially received)",
+    "Tekrar dene": "Retry",
+    "Geçmişten sil": "Delete from history",
+    "Göster": "Show",
+    "Aktarım başarısız: bilinmeyen hata": "Transfer failed: unknown error",
+    "Aktarım geçmişi silinsin mi?": "Clear transfer history?",
+    "Biten tüm gönderim ve alımlar listeden kaldırılır. Dosyalar silinmez.": "All finished sends and receives will be removed from the list. Files won't be deleted.",
+    "Geçmişi temizle": "Clear history",
+    "Size": "Wants to send you",
+    "grubuna": "group · wants to send",
+    "göndermek istiyor.": ".",
+    "1 dosya": "1 file",
+    "Reddet": "Decline",
+    "Kabul et": "Accept",
+    "Sınırsız": "Unlimited",
+    "Ayarlar": "Settings",
+    "Bu bilgisayarın ağda nasıl görüneceği ve gelen dosyaların nereye kaydedileceği.": "How this computer appears on the network and where incoming files are saved.",
+    "Profil resmi": "Profile picture",
+    "Kendi resmini seç": "Choose your own picture",
+    "Kaldır": "Remove",
+    "Hazır resimlerden birine tıklayın ya da kendi resminizi seçin. Resim koymazsanız aşağıdaki çizimlerden seçtiğiniz görünür.": "Click one of the ready-made pictures or choose your own. If you don't set a picture, the illustration you pick below is shown.",
+    "Cihaz adı": "Device name",
+    "Diğer bilgisayarlarda bu isimle görünürsünüz.": "Other computers will see you by this name.",
+    "İndirme klasörü": "Download folder",
+    "Değiştir": "Change",
+    "Pencere kapatılınca sistem tepsisinde çalışmaya devam et": "Keep running in the system tray when the window is closed",
+    "Kapalıyken de dosya alabilmek için önerilir.": "Recommended so you can receive files while the window is closed.",
+    "Windows açılınca Nearby'ı başlat": "Start Nearby when Windows starts",
+    "Tepside sessizce açılır; size bırakılan mesaj ve dosyalar bilgisayar açılır açılmaz gelir.": "Opens quietly in the tray; messages and files left for you arrive as soon as the computer starts.",
+    "Renk teması": "Color theme",
+    "Görünüm": "Appearance",
+    "Sistemle aynı": "Same as system",
+    "Açık": "Light",
+    "Koyu": "Dark",
+    "Uygulama kilidi": "App lock",
+    "Açılışta 4 haneli PIN sorulur. Üst çubuktaki kilit düğmesiyle istediğiniz an kilitleyebilirsiniz.": "A 4-digit PIN is required at startup. You can lock anytime with the lock button in the top bar.",
+    "İsterseniz açılışta 4 haneli bir PIN sorulsun. PIN unutulursa kilit ekranından sıfırlanabilir; bu durumda mesajlar ve aktarım geçmişi silinir.": "Optionally require a 4-digit PIN at startup. If you forget the PIN, you can reset it from the lock screen; your messages and transfer history are deleted in that case.",
+    "PIN'i değiştir": "Change PIN",
+    "PIN'i kaldır": "Remove PIN",
+    "PIN belirle": "Set PIN",
+    "Otomatik kilit": "Auto-lock",
+    "Kapalı": "Off",
+    "1 dakika işlem yapılmazsa": "After 1 minute of inactivity",
+    "5 dakika işlem yapılmazsa": "After 5 minutes of inactivity",
+    "15 dakika işlem yapılmazsa": "After 15 minutes of inactivity",
+    "30 dakika işlem yapılmazsa": "After 30 minutes of inactivity",
+    "1 saat işlem yapılmazsa": "After 1 hour of inactivity",
+    "Gönderim hız sınırı": "Upload speed limit",
+    "Büyük gönderimler ağı tıkamasın diye bu bilgisayarın toplam gönderim hızını sınırlar. Alım hızı etkilenmez.": "Limits this computer's total upload speed so large transfers don't clog the network. Download speed isn't affected.",
+    "Gezgin'de sağ tık menüsüne \"Nearby ile gönder\" ekle": "Add \"Send with Nearby\" to the File Explorer right-click menu",
+    "Dosya ve klasörlere sağ tıklayıp doğrudan gönderin. Windows 11'de \"Diğer seçenekleri göster\" altında; çok sayıda dosya için \"Gönder\" menüsünde de bulunur.": "Right-click files and folders to send them directly. On Windows 11 it's under \"Show more options\"; for many files it's also in the \"Send to\" menu.",
+    "Genel kısayollar": "Global shortcuts",
+    "Ctrl+Shift+Boşluk": "Ctrl+Shift+Space",
+    "⌘⇧Boşluk": "⌘⇧Space",
+    ": hangi programda olursanız olun hızlı gönderim ·": ": quick send from any app ·",
+    ": ekran görüntüsü al, üzerine çiz, gönder. Uygulama içinde": ": take a screenshot, draw on it, send. Inside the app,",
+    "de hızlı gönderimi açar. Başka bir programın kısayoluyla çakışırsa kapatın.": "also opens quick send. Turn this off if it conflicts with another app's shortcut.",
+    "Uygun dosyaları sıkıştırarak gönder": "Compress suitable files when sending",
+    "Metin, log, CSV, kaynak kod gibi dosyalar özellikle Wi-Fi'da birkaç kat hızlı gider. Zip, video, fotoğraf gibi zaten sıkıştırılmış dosyalar olduğu gibi gider. Karşı tarafta Nearby'ın güncel sürümü olmalı.": "Files like text, logs, CSV and source code travel several times faster, especially over Wi-Fi. Already-compressed files like zip, video and photos are sent as is. The other side needs an up-to-date version of Nearby.",
+    "Güvenilir cihazlar": "Trusted devices",
+    "Bu cihazlardan gelen dosyalar onay sorulmadan kabul edilir.": "Files from these devices are accepted without asking.",
+    "Güveni kaldır": "Remove trust",
+    "Henüz yok. Gelen istek penceresinde “bir daha sorma” seçeneğiyle ekleyebilirsiniz.": "None yet. You can add one with the “don't ask again” option in the incoming request window.",
+    "Engellenen cihazlar": "Blocked devices",
+    "Bu cihazlardan gelen mesaj ve dosyalar otomatik olarak reddedilir.": "Messages and files from these devices are declined automatically.",
+    "Engeli kaldır": "Unblock",
+    "Engellenen cihaz yok.": "No blocked devices.",
+    "Özetim": "My recap",
+    "Geçen haftanın özeti": "Last week's recap",
+    "Her hafta başında haftalık özeti göster (atlanabilir)": "Show the weekly recap at the start of each week (skippable)",
+    "Dosya ve mesaj alışkanlıklarından animasyonlu bir özet. Yalnızca bu bilgisayarda hesaplanır, kimseyle paylaşılmaz.": "An animated recap of your file and message habits. Calculated only on this computer and never shared.",
+    "Ekran kenarı bırakma alanı": "Edge drop zone",
+    "Ekranın kenarında ince bir şerit göster": "Show a thin strip at the edge of the screen",
+    "Herhangi bir yerden dosyayı şeride sürükleyin, açılan kişilerden birinin üstüne bırakın.": "Drag a file onto the strip from anywhere, then drop it on one of the people that appear.",
+    "Sol kenar": "Left edge",
+    "Sağ kenar": "Right edge",
+    "Güncellemeler": "Updates",
+    "Kullandığınız sürüm:": "Your version:",
+    "Yenilikler": "What's new",
+    "Güncelleme paketi yükle": "Load update package",
+    "Güncellemeler ağdaki diğer Nearby'lardan otomatik gelir ve yalnızca yayıncının dijital imzası doğrulanırsa kurulur.": "Updates arrive automatically from other Nearby apps on the network and are installed only if the publisher's digital signature checks out.",
+    "Bu cihazın kimliği:": "This device's ID:",
+    "Kaydet": "Save",
+    "İndirme klasörünü seçin": "Choose download folder",
+    "Profil resmi güncellendi": "Profile picture updated",
+    "Nearby güncelleme paketi": "Nearby update package",
+    "Nearby güncellemesi": "Nearby update",
+    "Ayarlar kaydedildi": "Settings saved",
+    "Mor": "Purple",
+    "Okyanus": "Ocean",
+    "Orman": "Forest",
+    "Gün batımı": "Sunset",
+    "Gül": "Rose",
+    "Grafit": "Graphite",
+    "PIN sıfırlanırsa bu bilgisayardaki": "If you reset the PIN,",
+    "tüm mesajlar ve aktarım geçmişi silinir": "all messages and transfer history on this computer are deleted",
+    ". Grup üyelikleri, ortak klasörler ve indirilmiş dosyalar kalır.": ". Group memberships, shared folders and downloaded files are kept.",
+    "Sil ve PIN'i kaldır": "Delete and remove PIN",
+    "Uygulamayı kilitle": "Lock app",
+    "Uygulama kilidi (PIN belirleyin)": "App lock (set a PIN)",
+    "Uygulama artık açılışta PIN sormayacak.": "The app will no longer ask for a PIN at startup.",
+    "Uygulama açılırken ve kilitlediğinizde bu 4 haneli PIN sorulur. Unutursanız kilit ekranından sıfırlayabilirsiniz; bu durumda mesajlar ve aktarım geçmişi silinir.": "This 4-digit PIN is required when the app starts and when you lock it. If you forget it, you can reset it from the lock screen; your messages and transfer history are deleted in that case.",
+    "Mevcut PIN": "Current PIN",
+    "Yeni PIN": "New PIN",
+    "Tekrar": "Repeat",
+    "PIN 4 rakamdan oluşmalı": "PIN must be 4 digits",
+    "PIN'ler aynı değil": "PINs don't match",
+    "PIN kaldırıldı": "PIN removed",
+    "PIN kaydedildi": "PIN saved",
+    "Nearby'a hoş geldiniz": "Welcome to Nearby",
+    "Yerel ağda hızlı ve şifreli paylaşım": "Fast, encrypted sharing on your local network",
+    "Aynı ağdaki bilgisayarlar birbirini otomatik bulur. Dosyalar internete çıkmadan, şifreli olarak doğrudan karşı bilgisayara gider.": "Computers on the same network find each other automatically. Files go straight to the other computer, encrypted, without touching the internet.",
+    "Diğerleri sizi hangi isimle görsün?": "What name should others see?",
+    "Başla": "Get started",
+    "Lütfen bir isim girin": "Please enter a name",
+    "🚫 Bu mesaj silindi": "🚫 This message was deleted",
+    "· ayrıldınız": "· you left",
+    "Cihaz": "Device",
+    "yazıyor…": "typing…",
+    "Grup silindi": "Group deleted",
+    "Bu grubun üyesi değilsiniz": "You're not a member of this group",
+    "Grubu herkes için sil": "Delete group for everyone",
+    "Gruptan ayrıl": "Leave group",
+    "Gruba mesaj yazın… (@ ile birinden bahsedin)": "Message the group… (use @ to mention someone)",
+    "Bu gruba mesaj gönderemezsiniz": "You can't send messages to this group",
+    "Dosya gönder (ya da dosyaları sohbete sürükleyin)": "Send file (or drag files into the chat)",
+    "Çevrimdışı · uzun süredir görülmedi": "Offline · not seen in a while",
+    "Çevrimdışı · az önce çıktı": "Offline · left just now",
+    "Engelle (bu cihazdan mesaj ve dosya alma)": "Block (stop receiving messages and files from this device)",
+    "Dosya bırak: kişi açılınca kendiliğinden gönderilir": "Leave a file: sent automatically when they come online",
+    "Bu cihazı engellediniz": "You blocked this device",
+    "Mesaj yazın…": "Type a message…",
+    "Mesaj bırakın · açılınca iletilir": "Leave a message · delivered when they come online",
+    "Herkese iletildi": "Delivered to everyone",
+    "Çevrimdışı üyelere geri geldiklerinde otomatik iletilecek": "Will be delivered automatically to offline members when they come back",
+    "Kişi çevrimdışı; Nearby'ı açınca kendiliğinden iletilecek": "They're offline; it'll be delivered automatically when they open Nearby",
+    "açılınca iletilecek": "delivered when online",
+    "Gönderiliyor": "Sending",
+    "İletildi": "Delivered",
+    "Gönderilemedi": "Couldn't send",
+    "Büyüt": "Enlarge",
+    "Uzaklaştır (−)": "Zoom out (−)",
+    "Yakınlaştır (+)": "Zoom in (+)",
+    "Ekrana sığdır (0)": "Fit to screen (0)",
+    "Varsayılan uygulamada aç": "Open in default app",
+    "Kapat (Esc)": "Close (Esc)",
+    "Önceki (←)": "Previous (←)",
+    "Sonraki (→)": "Next (→)",
+    "Siz": "You",
+    "Resim açılamadı": "Couldn't open image",
+    "Siz:": "You:",
+    "Bilgisayar açılınca Nearby'ı başlat": "Start Nearby when the computer starts",
+    "Dil / Language": "Language",
+    "Onay bekleniyor…": "Waiting for approval…",
+    "Duraklatıldı": "Paused",
+    "Henüz mesaj yok": "No messages yet",
+    "Mesajlar şifreli olarak doğrudan karşı bilgisayara gider, hiçbir sunucuya uğramaz.": "Messages go straight to the other computer, encrypted, without passing through any server.",
+    "Mesaj panoya kopyalandı": "Message copied to clipboard",
+    "Panoya kopyalanamadı": "Couldn't copy to clipboard",
+    "Enter: gönder · Shift+Enter: yeni satır": "Enter: send · Shift+Enter: new line",
+    "Yüzler": "Faces",
+    "Eller": "Hands",
+    "Kalpler ve semboller": "Hearts & symbols",
+    "İş": "Work"
+  },
+  "patterns": [
+    [
+      "Güncellemeler ağdaki diğer Nearby'lardan otomatik gelir ve yalnızca yayıncının dijital imzası doğrulanırsa kurulur\\.\\s+Bu cihaz v(.+?) paketini ağa dağıtıyor\\.",
+      "Updates arrive automatically from other Nearby apps on the network and are installed only if the publisher's digital signature checks out. This device is sharing the v$1 package on the network."
+    ],
+    [
+      "Panodakini gönder \\((.+?)\\): metin, ekran görüntüsü veya kopyalanan dosyalar",
+      "Send clipboard ($1): text, screenshot or copied files"
+    ],
+    [
+      "(\\d+)/(\\d+) kişi aldı · (\\d+) gönderiliyor · (\\d+) kişi çevrimdışı · gelince gönderilecek",
+      "$1/$2 received · $3 sending · $4 offline · will send when they're back"
+    ],
+    [
+      "(.+?) artık güvenilir: gönderdikleri sormadan kabul edilecek",
+      "$1 is now trusted: their files will be accepted without asking"
+    ],
+    [
+      "(.+?) listeden kaldırıldı; yeniden açılınca tekrar görünür",
+      "$1 removed from the list; they'll reappear when they come back online"
+    ],
+    [
+      "(\\d+)/(\\d+) kişi aldı · (\\d+) kişi çevrimdışı · gelince gönderilecek",
+      "$1/$2 received · $3 offline · will send when they're back"
+    ],
+    [
+      "Durumunuzu değiştirmek için tıklayın · (.*?) · port (.*?)",
+      "Click to change your status · $1 · port $2"
+    ],
+    [
+      "Uzun metin \\.txt dosyası olarak gönderiliyor → (.*?)",
+      "Sending long text as a .txt file → $1"
+    ],
+    [
+      "(\\d+) sn içinde yanıt verin · (\\d+) istek daha bekliyor",
+      "Respond within $1 s · $2 more requests waiting"
+    ],
+    [
+      "Panodaki metin mesaj olarak gönderildi → (.*?)",
+      "Clipboard text sent as a message → $1"
+    ],
+    [
+      "(.+?) gönderimden vazgeçti veya süre doldu",
+      "$1 cancelled the transfer or it timed out"
+    ],
+    [
+      "Çok fazla yanlış deneme\\. (\\d+) sn bekleyin",
+      "Too many wrong attempts. Wait $1 s"
+    ],
+    [
+      "Kopyalanan dosyalar gönderiliyor → (.*?)",
+      "Sending copied files → $1"
+    ],
+    [
+      "(.+?) cihazına gönderilecek klasörler",
+      "Folders to send to $1"
+    ],
+    [
+      "(.+?) cihazına gönderilecek dosyalar",
+      "Files to send to $1"
+    ],
+    [
+      "Ekran görüntüsü gönderiliyor → (.*?)",
+      "Sending screenshot → $1"
+    ],
+    [
+      "Çevrimdışı · (.+?) tarihinde görüldü",
+      "Offline · seen $1"
+    ],
+    [
+      "Çevrimdışı · (.+?) gün önce görüldü",
+      "Offline · seen $1 days ago"
+    ],
+    [
+      "(.+?) gönderdiğinde bir daha sorma",
+      "Don't ask again when $1 sends files"
+    ],
+    [
+      "Çevrimdışı · (.+?) dk önce görüldü",
+      "Offline · seen $1 min ago"
+    ],
+    [
+      "Çevrimdışı · (.+?) sa önce görüldü",
+      "Offline · seen $1 h ago"
+    ],
+    [
+      "(\\d+)/(\\d+) kişi aldı · (\\d+) gönderiliyor",
+      "$1/$2 received · $3 sending"
+    ],
+    [
+      "(.+?) için artık onay istenecek",
+      "You'll now be asked before accepting files from $1"
+    ],
+    [
+      "(.+?) kişiye gönderim başladı",
+      "Started sending to $1 people"
+    ],
+    [
+      "%(\\d+) · (.+?) / (.+?) · kaldığı yerden",
+      "$1% · $2 / $3 · resumed"
+    ],
+    [
+      "(.+?) dosya göndermek istiyor",
+      "$1 wants to send you files"
+    ],
+    [
+      "(.+?) favorilerden çıkarıldı",
+      "$1 removed from favorites"
+    ],
+    [
+      "(\\d+) sn içinde yanıt verin",
+      "Respond within $1 s"
+    ],
+    [
+      "(.+?) favorilere eklendi",
+      "$1 added to favorites"
+    ],
+    [
+      "(.+?) gönderimi reddetti",
+      "$1 declined the transfer"
+    ],
+    [
+      "Aktarım başarısız: (.+?)",
+      "Transfer failed: $1"
+    ],
+    [
+      "(.+?) tarihinde görüldü",
+      "seen $1"
+    ],
+    [
+      "(.+?) kişi · (.+?) çevrimiçi",
+      "$1 people · $2 online"
+    ],
+    [
+      "(.+?) gün önce görüldü",
+      "seen $1 days ago"
+    ],
+    [
+      "v(.+?) kurulmaya hazır",
+      "v$1 ready to install"
+    ],
+    [
+      "Resim açılamadı: (.+?)",
+      "Couldn't open image: $1"
+    ],
+    [
+      "(.+?) dk önce görüldü",
+      "seen $1 min ago"
+    ],
+    [
+      "(.+?) sa önce görüldü",
+      "seen $1 h ago"
+    ],
+    [
+      "(.+?) için klasörler \\(açılınca gönderilecek\\)",
+      "Folders for $1 (sent when they come online)"
+    ],
+    [
+      "\"(.+?)\" gönderildi → (.+?)",
+      "\"$1\" sent → $2"
+    ],
+    [
+      "(\\d+) / 4000 karakter",
+      "$1 / 4000 characters"
+    ],
+    [
+      "(.+?) kişi çevrimiçi",
+      "$1 online"
+    ],
+    [
+      "(.+?) için dosyalar \\(açılınca gönderilecek\\)",
+      "Files for $1 (sent when they come online)"
+    ],
+    [
+      "Adres: (.+?) · Port (.*?)",
+      "Address: $1 · Port $2"
+    ],
+    [
+      "Başlatılamadı: (.+?)",
+      "Couldn't start: $1"
+    ],
+    [
+      "(.+?) kişiye gönder",
+      "Send to $1 people"
+    ],
+    [
+      "([→←]) (.+?) · 1 dosya · (.+?)",
+      "$1 $2 · 1 file · $3"
+    ],
+    [
+      "([→←]) (.+?) · (.+?) dosya · (.+?)",
+      "$1 $2 · $3 files · $4"
+    ],
+    [
+      "\\+ (.+?) dosya daha",
+      "+ $1 more files"
+    ],
+    [
+      "Profil resmi (.+?)",
+      "Profile picture $1"
+    ],
+    [
+      "Dün (.+?) · ort\\. (.+?)",
+      "Yesterday $1 · avg $2"
+    ],
+    [
+      "\"(.+?)\" alındı · (.+?)",
+      "\"$1\" received · $2"
+    ],
+    [
+      "Çevrimiçi · (.+?)",
+      "Online · $1"
+    ],
+    [
+      "(\\S+) Dışarıda · (.+?)",
+      "$1 Away · $2"
+    ],
+    [
+      "Siz · Bugün (.+?)",
+      "You · Today $1"
+    ],
+    [
+      "(\\d+)/(\\d+) kişi aldı",
+      "$1/$2 received"
+    ],
+    [
+      "(\\S+) Müsait · (.+?)",
+      "$1 Available · $2"
+    ],
+    [
+      "(\\S+) Meşgul · (.+?)",
+      "$1 Busy · $2"
+    ],
+    [
+      "(\\S+) Odakta · (.+?)",
+      "$1 Focus · $2"
+    ],
+    [
+      "Siz · Dün (.+?)",
+      "You · Yesterday $1"
+    ],
+    [
+      "1 dosya · (.+?)",
+      "1 file · $1"
+    ],
+    [
+      "(.+?) · Kimlik",
+      "$1 · ID"
+    ],
+    [
+      "✨ (\\d+) özetim",
+      "✨ My $1 recap"
+    ],
+    [
+      "(.+?) yazıyor…",
+      "$1 is typing…"
+    ],
+    [
+      "(.+?) · Bugün (.+?)",
+      "$1 · Today $2"
+    ],
+    [
+      "(.+?) dosya · (.+?)",
+      "$1 files · $2"
+    ],
+    [
+      "Bırak → (.+?)",
+      "Drop → $1"
+    ],
+    [
+      "(.+?) eklendi",
+      "$1 added"
+    ],
+    [
+      "(.+?) · ort\\. (.+?)",
+      "$1 · avg $2"
+    ],
+    [
+      "(.+?) kapalı",
+      "$1 offline"
+    ],
+    [
+      "%(\\d+) · (.+?) / (.+?)",
+      "$1% · $2 / $3"
+    ],
+    [
+      "Şu an: (.+?)",
+      "Now: $1"
+    ],
+    [
+      "· (.+?) kişi",
+      "· $1 people"
+    ],
+    [
+      "(.+?) · Dün (.+?)",
+      "$1 · Yesterday $2"
+    ],
+    [
+      "(.+?) dosya",
+      "$1 files"
+    ],
+    [
+      "(.+?) MB/sn",
+      "$1 MB/s"
+    ],
+    [
+      "Siz · (.+?)",
+      "You · $1"
+    ],
+    [
+      "(.+?) kişi",
+      "$1 people"
+    ],
+    [
+      "Dün (.+?)",
+      "Yesterday $1"
+    ],
+    [
+      "%(\\d+) · (.+?)",
+      "$1% · $2"
+    ],
+    [
+      "%(\\d+)",
+      "$1%"
+    ]
+  ]
+}

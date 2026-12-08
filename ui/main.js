@@ -2,6 +2,10 @@
 // Tauri içinde `window.__TAURI__` kullanılır; tarayıcıda açılırsa örnek verilerle önizleme modu çalışır.
 
 import { workAvatarSvg, WORK_AVATARS } from './workavatars.js';
+import { startI18n, t, LANG, LOCALE, langChoice, setLangChoice } from './i18n.js';
+
+// Arayüz Türkçe yazılır; İngilizce seçiliyse metinler ekrana çıkarken çevrilir (ui/i18n.js).
+startI18n();
 
 const T = window.__TAURI__;
 // macOS'ta kısayollar ⌘ ile gösterilir, dosya yöneticisinin adı Finder'dır.
@@ -29,7 +33,13 @@ const api = T ? {
   invokeRaw: (cmd, body, headers) => T.core.invoke(cmd, body, { headers }),
   listen: (ev, cb) => T.event.listen(ev, cb),
   onDragDrop: (cb) => T.webview.getCurrentWebview().onDragDropEvent(cb),
-  pick: (opts) => (T.dialog ? T.dialog.open(opts) : T.core.invoke('plugin:dialog|open', { options: opts })),
+  pick: (opts) => {
+    // Yerel dosya seçici penceresi DOM dışında; başlığı ve filtre adları burada çevrilir.
+    opts = { ...opts };
+    if (opts.title) opts.title = t(opts.title);
+    if (opts.filters) opts.filters = opts.filters.map((f) => ({ ...f, name: t(f.name) }));
+    return T.dialog ? T.dialog.open(opts) : T.core.invoke('plugin:dialog|open', { options: opts });
+  },
 } : createPreviewApi();
 
 const state = {
@@ -59,8 +69,8 @@ const state = {
 const gsearch = { q: '', timer: 0, seq: 0 };
 const $ = (s, root = document) => root.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nf1 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
-const nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const nf0 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 
 function fmtBytes(n) {
   const u = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -68,18 +78,20 @@ function fmtBytes(n) {
   while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
   return `${(n < 10 && i > 0 ? nf1 : nf0).format(n)} ${u[i]}`;
 }
-const fmtSpeed = (bps) => `${fmtBytes(bps)}/sn`;
+const EN = LANG === 'en';
+const fmtSpeed = (bps) => `${fmtBytes(bps)}/${EN ? 's' : 'sn'}`;
 function fmtEta(sec) {
   if (!isFinite(sec) || sec < 0) return '';
-  if (sec < 60) return `${Math.max(1, Math.round(sec))} sn`;
-  if (sec < 3600) return `${Math.round(sec / 60)} dk`;
-  return `${Math.floor(sec / 3600)} sa ${Math.round((sec % 3600) / 60)} dk`;
+  const [s, m, h] = EN ? ['s', 'min', 'h'] : ['sn', 'dk', 'sa'];
+  if (sec < 60) return `${Math.max(1, Math.round(sec))} ${s}`;
+  if (sec < 3600) return `${Math.round(sec / 60)} ${m}`;
+  return `${Math.floor(sec / 3600)} ${h} ${Math.round((sec % 3600) / 60)} ${m}`;
 }
-const fmtTime = (ms) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+const fmtTime = (ms) => new Date(ms).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
 function initials(name) {
   const parts = String(name).trim().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   const s = parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] || '?').slice(0, 2);
-  return s.toLocaleUpperCase('tr-TR');
+  return s.toLocaleUpperCase(LOCALE);
 }
 function hue(id) {
   let h = 2166136261;
@@ -239,7 +251,7 @@ function renderMe() {
 
 // Ana ekran: çevrimiçi kişiler ve daha önce görülen (şu an kapalı) kişiler aynı listededir.
 // Kapanan kişinin kartı kaybolmaz, "çevrimdışı" görünüme geçer; ona yine mesaj ve dosya
-// bırakılabilir (kişi açılınca kendiliğinden gider). En çok çalışılan kişiler "Favoriler"de.
+// bırakılabilir (kişi açılınca kendiliğinden gider). En çok iletişim kurulan kişiler "Favoriler"de.
 
 const KNOWN_KEY = 'ff-known-peers';
 const INTERACT_KEY = 'ff-interact';
@@ -262,7 +274,7 @@ function interactScore(fp, now = Date.now()) {
   return x ? x.n * 0.5 ** ((now - x.at) / HALF_LIFE) : 0;
 }
 
-/** Bir kişiyle yapılan iş (mesaj, dosya) puanını artırır; en çok çalışılanlar favorilere çıkar. */
+/** Bir kişiyle yapılan iş (mesaj, dosya) puanını artırır; en çok iletişim kurulanlar favorilere çıkar. */
 function bumpInteract(fp, w = 1) {
   if (!fp || !FP_RE.test(fp) || fp === myFp()) return;
   const now = Date.now();
@@ -337,7 +349,7 @@ function seenAgo(ms) {
   if (d < 3600e3) return `${Math.round(d / 60e3)} dk önce görüldü`;
   if (d < 86400e3) return `${Math.round(d / 3600e3)} sa önce görüldü`;
   if (d < 7 * 86400e3) return `${Math.round(d / 86400e3)} gün önce görüldü`;
-  return `${new Date(ms).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} tarihinde görüldü`;
+  return `${new Date(ms).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })} tarihinde görüldü`;
 }
 
 /** Ekrandaki tüm kişiler: { fp, peer (çevrimiçiyse), name, ... }. */
@@ -375,7 +387,7 @@ function renderPeers() {
   $('#drop-hint').hidden = online === 0;
   $('#btn-batch').hidden = online < 2;
 
-  // Favoriler: elle eklenenler + en çok çalışılanlar (yeterince etkileşim varsa).
+  // Favoriler: elle eklenenler + en çok iletişim kurulanlar (yeterince etkileşim varsa).
   const byScore = (a, b) => interactScore(b.fp, now) - interactScore(a.fp, now);
   const pinned = list.filter((x) => people.pinned.has(x.fp) && !isBlocked(x.fp));
   const auto = list
@@ -386,7 +398,7 @@ function renderPeers() {
   const favSet = new Set(favs.map((x) => x.fp));
   // Önce çevrimiçiler (ada göre), sonra kapalılar (en son görülen önce).
   const order = (a, b) => (b.online - a.online)
-    || (a.online ? a.name.localeCompare(b.name, 'tr') : b.lastSeen - a.lastSeen);
+    || (a.online ? a.name.localeCompare(b.name, LOCALE) : b.lastSeen - a.lastSeen);
   favs.sort(order);
   const rest = list.filter((x) => !favSet.has(x.fp)).sort(order);
   $('#fav-section').hidden = favs.length === 0;
@@ -805,8 +817,8 @@ function whenLabel(ms) {
   if (!ms) return '';
   const label = dayLabel(ms);
   if (label === 'Bugün') return fmtTime(ms);
-  if (label === 'Dün') return `Dün ${fmtTime(ms)}`;
-  return `${new Date(ms).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} ${fmtTime(ms)}`;
+  if (label === 'Dün') return `${t('Dün')} ${fmtTime(ms)}`;
+  return `${new Date(ms).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })} ${fmtTime(ms)}`;
 }
 
 function transferActions(t) {
@@ -1010,7 +1022,9 @@ function showNextIncoming() {
         <div class="muted small">${esc(req.ip)} · Kimlik <span class="fp">${esc(fpShort(d.fingerprint))}</span></div>
       </div>
     </div>
-    <p class="lead">${req.group ? `<b>${esc(req.group)}</b> grubuna` : 'Size'} <b>${req.fileCount} dosya</b> göndermek istiyor.</p>
+    ${EN // Cümle etiketlerle bölündüğü için sözlükle çevrilemiyor; İngilizcesi burada kurulur.
+      ? `<p class="lead" translate="no">Wants to send <b>${req.fileCount === 1 ? '1 file' : `${req.fileCount} files`}</b> ${req.group ? `to the <b>${esc(req.group)}</b> group` : 'to you'}.</p>`
+      : `<p class="lead">${req.group ? `<b>${esc(req.group)}</b> grubuna` : 'Size'} <b>${req.fileCount} dosya</b> göndermek istiyor.</p>`}
     <div class="summary"><span>${esc(req.title)}</span><span>${fmtBytes(req.total)}</span></div>
     <div class="file-list">${fileRows}${more > 0 ? `<div class="more">+ ${more} dosya daha</div>` : ''}</div>
     <label class="check"><input type="checkbox" id="trust-cb" /> <span>${esc(d.name)} gönderdiğinde bir daha sorma</span></label>
@@ -1055,12 +1069,7 @@ function showSettings() {
         </div>
         <input type="file" id="s-avatar-file" accept="image/*" hidden />
       </div>
-      ${(window.FF_PRESET_AVATARS || []).length ? `
-      <div class="preset-grid" id="s-presets">
-        ${window.FF_PRESET_AVATARS.map((p) => `
-          <button class="preset" data-file="${esc(p.file)}" title="${esc(p.title)}"><img src="avatars/${esc(p.file)}" alt="${esc(p.title)}" loading="lazy" draggable="false"></button>`).join('')}
-      </div>` : ''}
-      <span class="help">Hazır resimlerden birine tıklayın ya da kendi resminizi seçin. Resim koymazsanız aşağıdaki çizimlerden seçtiğiniz görünür.</span>
+      <span class="help">Kendi resminizi seçin. Resim koymazsanız aşağıdaki çizimlerden seçtiğiniz görünür.</span>
       <div class="preset-grid" id="s-work-avatars">
         ${Array.from({ length: WORK_AVATARS }, (_, i) => i + 1).map((n) => `
           <button class="preset wa-pick ${workAvatarOf(state.device?.fingerprint) === n ? 'on' : ''}" data-wa="${n}" title="Profil resmi ${n}">${workAvatarSvg(n)}</button>`).join('')}
@@ -1081,7 +1090,7 @@ function showSettings() {
     <label class="check"><input type="checkbox" id="s-tray" ${s.closeToTray ? 'checked' : ''} />
       <span>Pencere kapatılınca sistem tepsisinde çalışmaya devam et<br><span class="muted small">Kapalıyken de dosya alabilmek için önerilir.</span></span></label>
     ${IS_MAC ? '' : `<label class="check"><input type="checkbox" id="s-autostart" ${s.autostart !== false ? 'checked' : ''} />
-      <span>Windows açılınca Nearby'ı başlat<br><span class="muted small">Tepside sessizce açılır; size bırakılan mesaj ve dosyalar bilgisayar açılır açılmaz gelir.</span></span></label>`}
+      <span>Bilgisayar açılınca Nearby'ı başlat<br><span class="muted small">Tepside sessizce açılır; size bırakılan mesaj ve dosyalar bilgisayar açılır açılmaz gelir.</span></span></label>`}
     <hr class="sep" />
     <div class="field">
       <label>Renk teması</label>
@@ -1093,6 +1102,12 @@ function showSettings() {
       <label for="s-appearance">Görünüm</label>
       <select class="input" id="s-appearance">
         ${[['system', 'Sistemle aynı'], ['light', 'Açık'], ['dark', 'Koyu']].map(([v, l]) => `<option value="${v}" ${(s.appearance || 'system') === v ? 'selected' : ''}>${l}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field">
+      <label for="s-lang">Dil / Language</label>
+      <select class="input" id="s-lang" translate="no">
+        ${[['auto', LANG === 'en' ? 'Automatic (system language)' : 'Otomatik (sistem dili)'], ['tr', 'Türkçe'], ['en', 'English']].map(([v, l]) => `<option value="${v}" ${langChoice() === v ? 'selected' : ''}>${l}</option>`).join('')}
       </select>
     </div>
     <hr class="sep" />
@@ -1230,10 +1245,6 @@ function showSettings() {
     fileInput.value = '';
     if (file) applyAvatar(() => squareImage(file, 192));
   };
-  m.querySelector('#s-presets')?.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-file]');
-    if (b) applyAvatar(() => presetToDataUrl(b.dataset.file, 160));
-  });
   m.querySelector('#s-avatar-remove').onclick = async () => {
     await call('remove_avatar');
     state.avatars.delete(state.device.fingerprint);
@@ -1281,6 +1292,13 @@ function showSettings() {
         lockMinutes: Number(m.querySelector('#s-autolock').value),
       });
       applyTheme(state.settings);
+      const lang = m.querySelector('#s-lang').value;
+      if (lang !== langChoice()) {
+        // Dil değişince arayüz baştan kurulur; yerel menüler de yeni dile geçer.
+        setLangChoice(lang);
+        location.reload();
+        return;
+      }
       renderMe();
       closeModal();
       toast('Ayarlar kaydedildi', { type: 'success' });
@@ -1564,14 +1582,14 @@ function dayLabel(ms) {
   const yesterday = new Date(); yesterday.setDate(today.getDate() - 1);
   if (d.toDateString() === today.toDateString()) return 'Bugün';
   if (d.toDateString() === yesterday.toDateString()) return 'Dün';
-  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 function shortTime(ms) {
   const label = dayLabel(ms);
   if (label === 'Bugün') return fmtTime(ms);
-  if (label === 'Dün') return 'Dün';
-  return new Date(ms).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  if (label === 'Dün') return t('Dün');
+  return new Date(ms).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
 }
 
 function renderConvs() {
@@ -1585,7 +1603,10 @@ function renderConvs() {
     const online = !g && !!peerByFp(c.fingerprint);
     const lastText = c.last ? (c.last.deleted ? '🚫 Bu mesaj silindi' : c.last.text.replace(/\s+/g, ' ')) : '';
     const who = !c.last || c.last.system ? '' : c.last.outgoing ? 'Siz: ' : c.last.senderName ? `${c.last.senderName}: ` : '';
-    const last = `${who}${lastText}`;
+    // Kullanıcının yazdığı metin çevrilmesin; sistem mesajları ve “Siz:” çevrilsin.
+    const last = c.last && !c.last.system && !c.last.deleted
+      ? `${who ? `<span>${esc(who.trim())}</span> ` : ''}<span translate="no">${esc(lastText)}</span>`
+      : esc(lastText);
     const avatar = g
       ? `<div class="avatar group" style="background:${grad(c.fingerprint)}">${ic.users}</div>`
       : `<div class="avatar" style="background:${grad(c.fingerprint)}">${face(c.fingerprint, c.name)}</div>`;
@@ -1595,7 +1616,7 @@ function renderConvs() {
         ${avatar}
         <div class="c-name">${online ? '<span class="online-dot" title="Çevrimiçi"></span>' : ''}<span>${esc(c.name)}</span>${extra}</div>
         <div class="c-time">${c.last ? esc(shortTime(c.last.at)) : ''}</div>
-        <div class="c-last">${typingText(c.fingerprint) ? `<span class="typing">${esc(typingText(c.fingerprint))}</span>` : esc(last)}</div>
+        <div class="c-last">${typingText(c.fingerprint) ? `<span class="typing">${esc(typingText(c.fingerprint))}</span>` : last}</div>
         <div>${c.unread ? `<span class="dot-badge">${c.unread}</span>` : ''}</div>
       </div>`;
   }).join('');
@@ -2521,7 +2542,7 @@ function candidatePeople(exclude = new Set()) {
   });
   return [...map.values()]
     .filter((p) => !exclude.has(p.fingerprint))
-    .sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name, 'tr'));
+    .sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name, LOCALE));
 }
 
 function personRow(p, checked) {
@@ -2829,10 +2850,6 @@ async function squareImage(file, size) {
   return imageToSquare(await loadImage(dataUrl), size);
 }
 
-/** Hazır avatar (uygulamayla gelen resim) → profil resmi. */
-async function presetToDataUrl(file, size) {
-  return imageToSquare(await loadImage(`avatars/${file}`), size);
-}
 
 // ───────────────────────────── Ortak klasörler ─────────────────────────────
 
@@ -2960,7 +2977,7 @@ const shareExpanded = (id) => {
   return shareUi.expanded.get(id);
 };
 const shareSel = () => shareUi.sel.get(state.openShare) || '';
-const trLower = (s) => s.toLocaleLowerCase('tr-TR');
+const trLower = (s) => s.toLocaleLowerCase(LOCALE);
 
 function buildShareTree(files) {
   const mk = (name, rel) => ({ name, rel, dirs: new Map(), files: [], count: 0, size: 0, mtime: 0, fullPath: '' });
@@ -3038,7 +3055,7 @@ function renderShareFiles() {
   const matches = (name) => !q || trLower(name).includes(q);
   // Aramada: eşleşen dosya/klasör ve üst klasörleri gösterilir, klasörler açık gelir.
   const visible = (n) => matches(n.name) || n.files.some((f) => matches(f.name)) || [...n.dirs.values()].some(visible);
-  const byName = (a, b) => a.name.localeCompare(b.name, 'tr', { numeric: true, sensitivity: 'base' });
+  const byName = (a, b) => a.name.localeCompare(b.name, LOCALE, { numeric: true, sensitivity: 'base' });
   let rows = 0;
   const LIMIT = 2000;
   const nameCell = (rel, name, kind) => (ed && ed.rel === rel && ed.mode === 'rename'
@@ -3468,7 +3485,7 @@ function renderPolls() {
   $('#polls').innerHTML = list.map((p) => `
     <div class="conv ${needsMyVote(p) ? 'unread' : ''} ${p.closed ? 'left' : ''}" data-poll="${esc(p.id)}">
       <div class="avatar folder" style="background:${grad(p.id)}">${pollIcon}</div>
-      <div class="c-name"><span>${esc(p.question)}</span></div>
+      <div class="c-name"><span translate="no">${esc(p.question)}</span></div>
       <div class="c-time">${esc(shortTime(p.createdAt))}</div>
       <div class="c-last">${esc(p.isOwner ? 'Siz' : p.ownerName)} · ${esc(pollSummary(p))}</div>
       <div>${needsMyVote(p) ? '<span class="badge vote">Oy verin</span>' : ''}</div>
@@ -3952,7 +3969,7 @@ function textMessageHtml(m, dir, first, sender, hitRe) {
   return `
     <div class="msg ${dir}${first ? ' first' : ''}${m.status === 'failed' ? ' failed' : ''}${m.mention ? ' mentioned' : ''}${hit ? ' hit' : ''}" data-id="${id}">
       ${sender}
-      <div class="bubble-row"><div class="bubble">${quote}${messageBody(m.text, state.openChat, hit ? hitRe : null)}</div>${msgTools(m)}</div>
+      <div class="bubble-row"><div class="bubble" translate="no">${quote}${messageBody(m.text, state.openChat, hit ? hitRe : null)}</div>${msgTools(m)}</div>
       ${reactionsHtml(m)}
       <div class="meta">${m.pinned ? `<span class="pin-mark" title="${esc(m.pinnedBy ? `Sabitleyen: ${m.pinnedBy}` : 'Sabitlendi')}">${ic.pin}</span>` : ''}${m.edited ? '<span class="edited">düzenlendi</span> · ' : ''}${esc(fmtTime(m.at))}${m.outgoing ? statusMeta(m) : ''}</div>
     </div>`;
@@ -4634,7 +4651,7 @@ const screenState = { offers: new Map(), watching: null, url: null, actual: fals
 function showScreenShare() {
   const sharing = document.body.classList.contains('sharing');
   const list = state.peers.filter((p) => !p.blocked && p.fingerprint)
-    .sort((a, b) => (interactScore(b.fingerprint) - interactScore(a.fingerprint)) || a.name.localeCompare(b.name, 'tr'));
+    .sort((a, b) => (interactScore(b.fingerprint) - interactScore(a.fingerprint)) || a.name.localeCompare(b.name, LOCALE));
   const selected = new Set();
   const m = openModal('screen-share', `
     <div class="modal-icon">${ic.screen}</div>
@@ -5353,7 +5370,7 @@ function fbAgo(ms) {
   if (d < 3600e3) return `${Math.round(d / 60e3)} dk önce`;
   if (d < 86400e3) return `${Math.round(d / 3600e3)} sa önce`;
   if (d < 7 * 86400e3) return `${Math.round(d / 86400e3)} gün önce`;
-  return new Date(ms).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(ms).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function fbSeenAt() {
@@ -5756,6 +5773,15 @@ const NOTE_TAGS = {
 
 const RELEASE_NOTES = [
   {
+    version: '1.1.0',
+    date: '9 Aralık 2026',
+    items: [
+      { tag: 'new', art: 'uiRefresh', title: 'English', text: 'Arayüz artık İngilizce de var. Ayarlar → Dil.' },
+      { tag: 'better', art: 'office', title: 'Yeni 3B oda', text: 'Oda kişi sayısına göre büyür; kanepe köşesi ve kitaplıkla.' },
+      { tag: 'better', art: 'phoneText', title: 'Telefon sayfası', text: 'Telefonun diline göre Türkçe ya da İngilizce açılır.' },
+    ],
+  },
+  {
     version: '1.0.0',
     date: '8 Aralık 2026',
     items: [
@@ -5981,7 +6007,6 @@ function maybeShowReleaseNotes() {
 const RECAP_WEEK_KEY = 'ff-recap-week';
 const RECAP_YEAR_KEY = 'ff-recap-year';
 const RECAP_WEEKLY_KEY = 'ff-recap-weekly';
-const MONTHS_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 let recapMod = null;
 
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -6011,9 +6036,8 @@ function recapRange(kind, year) {
     const from = new Date(to);
     from.setDate(from.getDate() - 7);
     const last = new Date(to.getTime() - 1);
-    const label = from.getMonth() === last.getMonth()
-      ? `${from.getDate()}–${last.getDate()} ${MONTHS_TR[last.getMonth()]}`
-      : `${from.getDate()} ${MONTHS_TR[from.getMonth()]} – ${last.getDate()} ${MONTHS_TR[last.getMonth()]}`;
+    // "1–7 Aralık" / "December 1 – 7"
+    const label = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long' }).formatRange(from, last);
     return { from: from.getTime(), to: to.getTime(), label };
   }
   const y = year ?? new Date().getFullYear();
@@ -6071,6 +6095,8 @@ async function maybeShowRecap() {
 
 async function init() {
   state.booted = true;
+  // Tepsi menüsü ve bildirimler gibi yerel metinler arayüzle aynı dilde olsun.
+  api.invoke('set_language', { lang: LANG }).catch(() => { /* eski çekirdek */ });
   const snap = await refreshSnapshot();
   applyTheme(state.settings);
   updateLockButton();

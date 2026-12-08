@@ -2,6 +2,9 @@
 // sürüklenince genişler ve kişileri gösterir. Bir kişinin üstüne bırakılan dosyalar ona gider,
 // "Başka birine…" alanına bırakılanlar ana pencerede kime gönderileceği sorularak açılır.
 import { workAvatarSvg, WORK_AVATARS } from './workavatars.js';
+import { startI18n } from './i18n.js';
+
+startI18n();
 
 const T = window.__TAURI__;
 const invoke = (cmd, args) => T.core.invoke(cmd, args);

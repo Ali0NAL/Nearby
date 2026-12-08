@@ -16,3 +16,20 @@ Aynı ağdaki bilgisayarlar arasında internete çıkmadan, şifreli ve hızlı 
 - **macOS "geliştirici doğrulanamadı" derse:** Uygulamaya sağ tıklayıp **Aç** deyin (yalnızca ilk sefer).
 
 Kurulumdan sonra ağdaki bilgisayarlar birbirini kendiliğinden bulur. Windows'ta sonraki güncellemeler ağdaki Nearby'lar arasında kendiliğinden yayılır.
+
+---
+
+### English
+
+Share files between computers on the same network — encrypted, no internet, no server.
+
+| System | File |
+|---|---|
+| Windows 10/11 | `Nearby_<version>_x64-setup.exe` |
+| macOS (Apple Silicon and Intel) | `Nearby_<version>_universal.dmg` |
+| Linux (Ubuntu/Debian) | `.deb` |
+| Linux (other) | `.AppImage` |
+
+- **"Windows protected your PC":** the installer isn't code-signed yet. Click **More info → Run anyway**.
+- **Windows Firewall:** allow **Private networks**, or other computers won't see you.
+- **macOS "developer cannot be verified":** right-click the app and choose **Open** (first time only).

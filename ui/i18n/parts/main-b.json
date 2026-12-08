@@ -1,0 +1,472 @@
+{
+  "exact": {
+    "Son kullanılanlar": "Recently used",
+    "İş": "Work",
+    "Gruba yapıştırarak gönderilemiyor; ataç düğmesini ya da sürükle-bırakı kullanın": "Can't paste files into a group; use the paperclip button or drag and drop",
+    "Sohbete gönderilecek dosyalar": "Files to send to the chat",
+    "Vazgeç": "Cancel",
+    "Bu cihaz": "This device",
+    "Bu cihazdan gelen mesajlar ve dosyalar otomatik olarak reddedilir. Engeli istediğiniz zaman kaldırabilirsiniz.": "Messages and files from this device will be rejected automatically. You can unblock it at any time.",
+    "Engelle": "Block",
+    "Sohbet geçmişi silinsin mi?": "Delete chat history?",
+    "Yalnızca bu bilgisayardaki kopya silinir; karşı taraftaki mesajlar etkilenmez.": "Only the copy on this computer is deleted; the other side's messages aren't affected.",
+    "Sil": "Delete",
+    "Çevrimiçi": "Online",
+    "çevrimdışı": "offline",
+    "Yeni grup": "New group",
+    "Grup mesajları her üyeye şifreli olarak ayrı ayrı gider. Çevrimdışı üyeler, geri geldiklerinde mesajları otomatik alır.": "Group messages are sent to each member separately, encrypted. Offline members get them automatically when they come back.",
+    "Grup adı": "Group name",
+    "ör. Proje Ekibi": "e.g. Project Team",
+    "Üyeler": "Members",
+    "Grubu oluştur": "Create group",
+    "Eklenecek kimse yok. Ağda başka bir Nearby görünmeli.": "No one to add. Another Nearby needs to be visible on the network.",
+    "Grubun yöneticisi sizsiniz: adı değiştirebilir, üye ekleyip çıkarabilirsiniz.": "You're the group admin: you can rename it and add or remove members.",
+    "Grubu yalnızca oluşturan kişi düzenleyebilir.": "Only the person who created the group can edit it.",
+    "Üye ekle": "Add members",
+    "Kapat": "Close",
+    "Kaydet": "Save",
+    "(siz)": "(you)",
+    "Yönetici": "Admin",
+    "Geri al": "Undo",
+    "Gruptan çıkar": "Remove from group",
+    "Eklenebilecek başka kimse yok.": "No one else to add.",
+    "Grubu siz oluşturdunuz. Silerseniz grup tüm üyeler için kapanır; mesaj geçmişi herkesin bilgisayarında kalır.": "You created this group. If you delete it, it closes for all members; the message history stays on everyone's computer.",
+    "Artık bu gruptan mesaj almazsınız. Geçmiş bu bilgisayarda kalır.": "You won't receive messages from this group anymore. The history stays on this computer.",
+    "Grubu sil": "Delete group",
+    "Ayrıl": "Leave",
+    "Aç": "Open",
+    "hazır. Aktarım yokken kendiliğinden kurulacak; uygulama birkaç saniyeliğine yeniden başlar.": "is ready. It will install automatically when no transfers are running; the app restarts for a few seconds.",
+    "Kuruluyor…": "Installing…",
+    "Şimdi güncelle": "Update now",
+    "Güncelleme 2 saat ertelendi": "Update postponed for 2 hours",
+    "Resim boş görünüyor": "The image appears to be empty",
+    "Resim küçültülemedi": "Couldn't shrink the image",
+    "Bu resim biçimi desteklenmiyor. JPEG, PNG, WebP, GIF veya BMP kullanın.": "This image format isn't supported. Use JPEG, PNG, WebP, GIF or BMP.",
+    "Resim çok büyük (en fazla 25 MB)": "Image is too large (max 25 MB)",
+    "Dosya okunamadı": "Couldn't read the file",
+    "Klasör sahibi tarafından kapatıldı": "Closed by the folder owner",
+    "Bu klasörden ayrıldınız": "You left this folder",
+    "Şifreli · kilidi açılmadı": "Encrypted · locked",
+    "Şifreli": "Encrypted",
+    "Klasörü herkes için sil": "Delete folder for everyone",
+    "Klasörü listeden kaldır": "Remove folder from list",
+    "Klasörü sil": "Delete folder",
+    "Dosyaları buraya sürükleyip bırakabilir veya Gezgin'de klasöre kopyalayabilirsiniz.": "Drag and drop files here, or copy them into the folder in File Explorer.",
+    "Dosyaları buraya sürükleyip bırakabilir veya Finder'da klasöre kopyalayabilirsiniz.": "Drag and drop files here, or copy them into the folder in Finder.",
+    "Bu klasör artık eşitlenmiyor; dosyalar bilgisayarınızda kalır.": "This folder no longer syncs; the files stay on your computer.",
+    "Klasör": "Folder",
+    "Hedef:": "Destination:",
+    "Yeni klasör adı": "New folder name",
+    "İçinde yeni klasör": "New folder inside",
+    "Yeniden adlandır (F2)": "Rename (F2)",
+    "Klasörde göster": "Show in folder",
+    "boş": "empty",
+    "Eşleşen dosya ya da klasör yok.": "No matching files or folders.",
+    "Klasör boş. \"Yeni klasör\" ile alt klasör oluşturabilir, dosya ekleyebilirsiniz; her şey üyelerin bilgisayarına otomatik kopyalanır.": "The folder is empty. Use \"New folder\" to create subfolders or add files; everything is copied to members' computers automatically.",
+    "Liste kısaltıldı; aramayı daraltın.": "List truncated; narrow your search.",
+    "Klasör ve içindeki her şey tüm üyelerden silinir. Bu bilgisayarda .nearby\\silinen klasörüne taşınır, kaybolmaz.": "The folder and everything in it is deleted for all members. On this computer it's moved to the .nearby\\silinen folder, so nothing is lost.",
+    "Dosya tüm üyelerden silinir. Bu bilgisayarda .nearby\\silinen klasörüne taşınır, kaybolmaz.": "The file is deleted for all members. On this computer it's moved to the .nearby\\silinen folder, so nothing is lost.",
+    "Kilit açıldı. Dosyalar eşitleniyor…": "Unlocked. Syncing files…",
+    "Klasörün sahibi sizsiniz. Silerseniz klasör": "You own this folder. If you delete it, the folder",
+    "tüm üyeler için kapanır": "closes for all members",
+    "ve eşitleme durur; çevrimdışı olanlara açıldıklarında bildirilir. Diğer üyelerin bilgisayarındaki kopyalar silinmez.": "and syncing stops; offline members are notified when they come online. Copies on other members' computers aren't deleted.",
+    "Klasörden ayrılırsınız ve listenizden kaldırılır. Diğer üyeler kullanmaya devam eder.": "You'll leave the folder and it will be removed from your list. Other members can keep using it.",
+    "Klasör listenizden kaldırılır.": "The folder will be removed from your list.",
+    "Bu bilgisayardaki dosyaları da sil": "Also delete the files on this computer",
+    "Herkes için sil": "Delete for everyone",
+    "Klasör ve dosyaları silindi": "Folder and its files deleted",
+    "Klasör silindi; dosyalar bilgisayarınızda duruyor": "Folder deleted; the files are still on your computer",
+    "Şifre (en az 4 karakter)": "Password (at least 4 characters)",
+    "Şifre (tekrar)": "Password (again)",
+    "Şifreler aynı değil": "Passwords don't match",
+    "Şifre en az 4 karakter olmalı": "Password must be at least 4 characters",
+    "Şifre girin": "Enter a password",
+    "Yeni ortak klasör": "New shared folder",
+    "Bu klasöre eklenen dosyalar, seçtiğiniz kişilerin bilgisayarına otomatik kopyalanır ve güncel tutulur. Eklemediğiniz kişiler klasörü göremez.": "Files added to this folder are copied automatically to the computers of the people you choose and kept up to date. People you don't add can't see the folder.",
+    "Klasör adı": "Folder name",
+    "ör. Proje Dosyaları": "e.g. Project Files",
+    "Şifre koy (isteğe bağlı)": "Set a password (optional)",
+    "Üyeler şifreyi bir kez girer; girmeyenlere dosya gönderilmez. Şifre yalnızca sizin bilgisayarınızda (özet olarak) saklanır.": "Members enter the password once; files aren't sent to anyone who hasn't. The password is stored only on your computer (as a hash).",
+    "Klasörü oluştur": "Create folder",
+    "Eklenecek kimse yok. Klasörü şimdi oluşturup üyeleri sonra ekleyebilirsiniz.": "No one to add. You can create the folder now and add members later.",
+    "Klasörün sahibi sizsiniz: adı, üyeleri ve şifreyi yönetebilirsiniz.": "You own this folder: you can manage its name, members and password.",
+    "Klasörü yalnızca oluşturan kişi düzenleyebilir.": "Only the person who created the folder can edit it.",
+    "Şifre": "Password",
+    "açık": "on",
+    "Yeni şifre yazarsanız değişir. Kilidi açmış üyeler erişmeye devam eder.": "Type a new password to change it. Members who've already unlocked keep access.",
+    "Şifre koyarsanız, şu anki üyeler erişmeye devam eder; yeni üyeler şifreyi girmelidir.": "If you set a password, current members keep access; new members must enter it.",
+    "Şifreyi kaldır": "Remove password",
+    "Yerel klasör:": "Local folder:",
+    "Sahip": "Owner",
+    "Klasörden çıkar": "Remove from folder",
+    "Şifre kaldırılsın mı?": "Remove the password?",
+    "Klasördeki tüm üyeler şifre girmeden erişebilir.": "All members of the folder will be able to access it without a password.",
+    "Kaldır": "Remove",
+    "Şifre kaldırıldı": "Password removed",
+    "Klasör güncellendi": "Folder updated",
+    "Sonuçlandı · oy kullanılmadı": "Closed · no votes cast",
+    "Siz · Sonuçlandı · oy kullanılmadı": "You · Closed · no votes cast",
+    "Oy verin": "Vote",
+    "Oy ver": "Vote",
+    "Gör": "View",
+    "Sonuçlandı": "Closed",
+    "gizli oylama": "anonymous poll",
+    "Kimin neye oy verdiği görünmez": "Who voted for what isn't shown",
+    "Oy kullandı": "Voted",
+    "Henüz oy kullanmadı": "Hasn't voted yet",
+    "Siz": "You",
+    "Siz ✓": "You ✓",
+    "Katılımcılar": "Participants",
+    "Oyunuz iletiliyor… (oylamayı açan kişi çevrimiçi olunca ulaşır)": "Sending your vote… (it arrives when the poll's creator is online)",
+    "Bir seçeneğe tıklayarak oy verin.": "Click an option to vote.",
+    "Oy verdiniz. Kapanana kadar değiştirebilirsiniz.": "You voted. You can change it until the poll closes.",
+    "Bu oylamada oy kullanmıyorsunuz; sonucu takip edebilirsiniz.": "You're not voting in this poll; you can follow the results.",
+    "Oylama sonuçlandı.": "The poll has closed.",
+    "Oylamayı bitir": "End poll",
+    "Oylama bitirilsin mi?": "End the poll?",
+    "Artık oy verilemez; sonuç tüm katılımcılara gönderilir.": "No more votes can be cast; the result is sent to all participants.",
+    "Bitir": "End",
+    "Oylamayı bitir ve listeden kaldır": "End poll and remove from list",
+    "Listeden kaldır": "Remove from list",
+    "Oylama listeden kaldırılsın mı?": "Remove the poll from the list?",
+    "Oylama açık; kaldırırsanız önce bitirilir ve sonuç katılımcılara gönderilir.": "The poll is still open; if you remove it, it's ended first and the result is sent to participants.",
+    "Yalnızca sizin listenizden kaldırılır.": "It's removed from your list only.",
+    "Yeni oylama": "New poll",
+    "Eklediğiniz kişilere bildirim gider. Sonucu tüm katılımcılar canlı olarak görür.": "The people you add get a notification. All participants see the results live.",
+    "Soru": "Question",
+    "ör. Cuma öğle yemeği nerede?": "e.g. Where should we have lunch on Friday?",
+    "Seçenekler": "Options",
+    "+ Seçenek ekle": "+ Add option",
+    "Oy verecek kişiler": "Who votes",
+    "Ben de oy kullanacağım": "I'll vote too",
+    "Gizli oylama": "Anonymous poll",
+    "(kimin neye oy verdiği görünmez, yalnızca sayılar)": "(who voted for what is hidden; only counts are shown)",
+    "Oylamayı başlat": "Start poll",
+    "Seçeneği sil": "Remove option",
+    "Hiçbirini seçme": "Select none",
+    "Tümünü seç": "Select all",
+    "Soruyu yazın": "Enter a question",
+    "En az iki seçenek yazın": "Enter at least two options",
+    "Oy verecek en az bir kişi seçin": "Choose at least one person to vote",
+    "Müsait": "Available",
+    "Meşgul": "Busy",
+    "Odakta": "Focus",
+    "Dışarıda": "Away",
+    "Herkes ulaşabilir": "Anyone can reach you",
+    "Meşgulüm, geç dönebilirim": "I'm busy, I may reply late",
+    "Bildirimler susar (adınız geçince gelir)": "Notifications are muted (except when you are mentioned)",
+    "Bilgisayar başında değilim": "I'm away from my computer",
+    "🟢 Müsait": "🟢 Available",
+    "⏳ Meşgul": "⏳ Busy",
+    "🎧 Odakta": "🎧 Focus",
+    "☕ Dışarıda": "☕ Away",
+    "10 dakikadır işlem yapılmadı": "No activity for 10 minutes",
+    "Durumunuz": "Your status",
+    "Ayarlar": "Settings",
+    "Durumunuz: 🟢 Müsait": "Your status: 🟢 Available",
+    "Durumunuz: ⏳ Meşgul": "Your status: ⏳ Busy",
+    "Durumunuz: 🎧 Odakta": "Your status: 🎧 Focus",
+    "Durumunuz: ☕ Dışarıda": "Your status: ☕ Away",
+    "Mesaja git": "Go to message",
+    "Mesaja git · tıklayınca sonraki sabitlenene geçer": "Go to message · click again for the next pinned one",
+    "Sabitlenen mesaj": "Pinned message",
+    "Sabitleyen": "Pinned by",
+    "Sabitlemeyi kaldır (herkesten)": "Unpin (for everyone)",
+    "Aranıyor…": "Searching…",
+    "En yeni 80 sonuç": "Latest 80 results",
+    "Siz:": "You:",
+    "Sonuç yok": "No results",
+    "Tepki ver": "React",
+    "Yanıtla": "Reply",
+    "Sabitlemeyi kaldır": "Unpin",
+    "Sohbette sabitle (herkes görür)": "Pin in chat (visible to everyone)",
+    "Düzenle": "Edit",
+    "Herkesten sil": "Delete for everyone",
+    "Kopyala": "Copy",
+    "🚫 Bu mesaj silindi": "🚫 This message was deleted",
+    "Sabitlendi": "Pinned",
+    "düzenlendi": "edited",
+    "✎ Mesajı düzenliyorsunuz": "✎ Editing message",
+    "Enter: kaydet · Esc: vazgeç": "Enter: save · Esc: cancel",
+    "↩ Kendinizi yanıtlıyorsunuz": "↩ Replying to yourself",
+    "Alıntılanan mesaj bu sohbette artık yok": "The quoted message is no longer in this chat",
+    "Mesaj sabitlendi · sohbetteki herkes üstte görür": "Message pinned · everyone in the chat sees it at the top",
+    "Mesaj herkesten silinsin mi?": "Delete message for everyone?",
+    "Mesaj sizde ve karşı tarafta \"Bu mesaj silindi\" olarak görünür.": "The message will show as \"This message was deleted\" for you and the other side.",
+    "📣 @herkes": "📣 @herkes (everyone)",
+    "Görüntü açılamadı": "Couldn't open the image",
+    "Kalem": "Pen",
+    "Ok": "Arrow",
+    "Kutu": "Box",
+    "Vurgula": "Highlight",
+    "Yazı": "Text",
+    "Ekran görüntüsü": "Screenshot",
+    "Yazı + Enter": "Text + Enter",
+    "Kime": "To",
+    "— seçin —": "— select —",
+    "Panoya kopyala": "Copy to clipboard",
+    "Gönder": "Send"
+  },
+  "patterns": [
+    [
+      "(.+?) engellensin mi\\?",
+      "Block $1?"
+    ],
+    [
+      "(.+?) için engel kaldırıldı",
+      "Unblocked $1"
+    ],
+    [
+      "(.+?) engellendi",
+      "Blocked $1"
+    ],
+    [
+      "Grubu oluştur \\((.+?) kişi\\)",
+      "Create group ($1 people)"
+    ],
+    [
+      "Üyeler \\((.+?)\\)",
+      "Members ($1)"
+    ],
+    [
+      "“(.+?)” herkes için silinsin mi\\?",
+      "Delete “$1” for everyone?"
+    ],
+    [
+      "“(.+?)” grubundan ayrılınsın mı\\?",
+      "Leave “$1”?"
+    ],
+    [
+      "v(.+?) paketi doğrulandı\\. Ağdaki diğer cihazlara da dağıtılacak\\.",
+      "v$1 package verified. It will also be shared with other devices on the network."
+    ],
+    [
+      "v(.+?) paketi doğrulandı ve ağa dağıtılıyor\\.",
+      "v$1 package verified and is being shared on the network."
+    ],
+    [
+      "1 kişi · 1 dosya · (.+?)",
+      "1 person · 1 file · $1"
+    ],
+    [
+      "1 kişi · (\\d+) dosya · (.+?)",
+      "1 person · $1 files · $2"
+    ],
+    [
+      "(\\d+) kişi · 1 dosya · (.+?)",
+      "$1 people · 1 file · $2"
+    ],
+    [
+      "(\\d+) kişi · (\\d+) dosya · (.+?)",
+      "$1 people · $2 files · $3"
+    ],
+    [
+      "1 kişi · 1 dosya( ·)?",
+      "1 person · 1 file$1"
+    ],
+    [
+      "1 kişi · (\\d+) dosya( ·)?",
+      "1 person · $1 files$2"
+    ],
+    [
+      "(\\d+) kişi · 1 dosya( ·)?",
+      "$1 people · 1 file$2"
+    ],
+    [
+      "(\\d+) kişi · (\\d+) dosya( ·)?",
+      "$1 people · $2 files$3"
+    ],
+    [
+      "(\\d+) dosya eşitleniyor",
+      "Syncing $1 files"
+    ],
+    [
+      "(\\d+) eşitleniyor",
+      "Syncing $1"
+    ],
+    [
+      "“(.+?)” içinde yeni klasör oluştur",
+      "New folder in “$1”"
+    ],
+    [
+      "1 dosya · (.+?)",
+      "1 file · $1"
+    ],
+    [
+      "(\\d+) dosya · (.+?)",
+      "$1 files · $2"
+    ],
+    [
+      "(.+?) — açmak için çift tıklayın",
+      "$1 — double-click to open"
+    ],
+    [
+      "“(.+?)” klasörü oluşturuldu; üyelerde de oluşacak",
+      "Folder “$1” created; it will be created for members too"
+    ],
+    [
+      "“(.+?)” klasörü silinsin mi\\?",
+      "Delete folder “$1”?"
+    ],
+    [
+      "“(.+?)” silinsin mi\\?",
+      "Delete “$1”?"
+    ],
+    [
+      "1 dosya “(.+?)” klasörüne eklendi; üyelere gönderiliyor",
+      "1 file added to “$1”; sending to members"
+    ],
+    [
+      "(.+?) dosya “(.+?)” klasörüne eklendi; üyelere gönderiliyor",
+      "$1 files added to “$2”; sending to members"
+    ],
+    [
+      "1 dosya ortak klasöre eklendi; üyelere gönderiliyor",
+      "1 file added to the shared folder; sending to members"
+    ],
+    [
+      "(.+?) dosya ortak klasöre eklendi; üyelere gönderiliyor",
+      "$1 files added to the shared folder; sending to members"
+    ],
+    [
+      "“(.+?)” klasörüne eklenecek klasörler",
+      "Folders to add to “$1”"
+    ],
+    [
+      "“(.+?)” klasörüne eklenecek dosyalar",
+      "Files to add to “$1”"
+    ],
+    [
+      "Ortak klasöre eklenecek klasörler",
+      "Folders to add to the shared folder"
+    ],
+    [
+      "Ortak klasöre eklenecek dosyalar",
+      "Files to add to the shared folder"
+    ],
+    [
+      "Siz · Sonuçlandı · Kazanan: (.+?)",
+      "You · Closed · Winner: $1"
+    ],
+    [
+      "Siz · Sonuçlandı · Berabere: (.+?)",
+      "You · Closed · Tie: $1"
+    ],
+    [
+      "Siz · (.+?)/(.+?) kişi oy kullandı",
+      "You · $1/$2 voted"
+    ],
+    [
+      "(.+?) · Sonuçlandı · oy kullanılmadı",
+      "$1 · Closed · no votes cast"
+    ],
+    [
+      "(.+?) · Sonuçlandı · Kazanan: (.+?)",
+      "$1 · Closed · Winner: $2"
+    ],
+    [
+      "(.+?) · Sonuçlandı · Berabere: (.+?)",
+      "$1 · Closed · Tie: $2"
+    ],
+    [
+      "(.+?) · (.+?)/(.+?) kişi oy kullandı",
+      "$1 · $2/$3 voted"
+    ],
+    [
+      "Sonuçlandı · Kazanan: (.+?)",
+      "Closed · Winner: $1"
+    ],
+    [
+      "Sonuçlandı · Berabere: (.+?)",
+      "Closed · Tie: $1"
+    ],
+    [
+      "(.+?)/(.+?) kişi oy kullandı",
+      "$1/$2 voted"
+    ],
+    [
+      "(.+?) oylama başlattı: (.+?)",
+      "$1 started a poll: $2"
+    ],
+    [
+      "Oylama sonuçlandı: (.+?)",
+      "Poll closed: $1"
+    ],
+    [
+      "(.+?)/(.+?) oy kullanıldı",
+      "$1/$2 voted"
+    ],
+    [
+      "Siz açtı · (.+?)",
+      "Opened by you · $1"
+    ],
+    [
+      "(.+?) açtı · (.+?)",
+      "Opened by $1 · $2"
+    ],
+    [
+      "1 oy · %(\\d+)",
+      "1 vote · $1%"
+    ],
+    [
+      "(\\d+) oy · %(\\d+)",
+      "$1 votes · $2%"
+    ],
+    [
+      "Seçenek (\\d+)",
+      "Option $1"
+    ],
+    [
+      "1 sonuç",
+      "1 result"
+    ],
+    [
+      "(\\d+) sonuç",
+      "$1 results"
+    ],
+    [
+      "“(.+?)” hiçbir sohbette geçmiyor\\.",
+      "No chats contain “$1”."
+    ],
+    [
+      "Siz, (.+)",
+      "You, $1"
+    ],
+    [
+      "(.+?), Siz",
+      "$1, You"
+    ],
+    [
+      "(.+?), Siz, (.+)",
+      "$1, You, $2"
+    ],
+    [
+      "Sabitleyen: (.+?)",
+      "Pinned by $1"
+    ],
+    [
+      "↩ (.+?) yanıtlıyorsunuz",
+      "↩ Replying to $1"
+    ],
+    [
+      "(.+?) şu an çevrimdışı\\. Mesajınız kişi Nearby'ı açınca kendiliğinden iletilecek \\(3 gün içinde\\)\\.",
+      "$1 is offline right now. Your message will be delivered automatically when they open Nearby (within 3 days)."
+    ],
+    [
+      "(.+?) şu an çevrimdışı\\. Dosyanız kişi Nearby'ı açınca kendiliğinden iletilecek \\(3 gün içinde\\)\\.",
+      "$1 is offline right now. Your file will be delivered automatically when they open Nearby (within 3 days)."
+    ],
+    [
+      "(.+?) şu an çevrimdışı\\. Dosyalarınız kişi Nearby'ı açınca kendiliğinden iletilecek \\(3 gün içinde\\)\\.",
+      "$1 is offline right now. Your files will be delivered automatically when they open Nearby (within 3 days)."
+    ],
+    [
+      "(.+?) \\(çevrimiçi olunca\\)",
+      "$1 (when online)"
+    ],
+    [
+      "Geri al \\((.+?)\\)",
+      "Undo ($1)"
+    ]
+  ]
+}

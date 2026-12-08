@@ -6,30 +6,25 @@
 
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { t, LOCALE } from './i18n.js';
 
-// ───────────────────────────── Ofis düzeni (metre) ─────────────────────────────
-// Odanın kat planı (x: doğu, z: güney). Kuzeyde cam bölmeli iki küçük oda,
-// batı duvarında giriş ve mutfak kapıları, doğuda boydan boya balkon (kapısı güneydoğuda).
-// Batı duvarı önünde 3 kişilik masa; doğu tarafında alt alta üç çalışma masası (en alttaki
-// "bizim masa"); güneybatıda yemek masası.
+// ───────────────────────────── Oda düzeni (metre) ─────────────────────────────
+// x: doğu, z: güney. Oda, masada yer gereken kişi sayısına göre üç boydan birini alır (TIERS):
+// küçük (tek masa), orta (iki masa), büyük (üç masa). Masalar her boyda aynı yerde durur;
+// oda büyüdükçe kuzeye doğru yeni masa eklenir. Böylece ağda düz sayı olarak paylaşılan
+// koltuk numaraları her boyda aynı koltuğu gösterir. Batı tarafında kanepeli bir oturma
+// köşesi, kuzey duvarında pano ve kitaplık, doğu duvarında pencereler bulunur.
 
 const TOP = 0.76;                       // masa üst yüzeyinin yüksekliği
 const SEAT_GAP = 0.46;                  // masa kenarından koltuk merkezine
-const ROOM = { w: 13, d: 15.6, h: 3.0 };
-const HW = ROOM.w / 2, HD = ROOM.d / 2;
-const ROOMS_Z = -5.2;                   // kuzeydeki küçük odaların cam bölmesi
-const DIVIDER_X = -0.2;                 // iki oda arasındaki bölme
-const BALCONY = { x0: HW + 0.15, x1: HW + 2.0 };
+const ROOM_H = 3.0;                     // tavan yüksekliği
+const TX = 1.2;                         // masaların ortası (batıda oturma köşesine yer kalır)
 
 // Masalar: merkez, boyut; `axis` uzun kenarın yönü.
 const T = {
-  us: { cx: 2.6, cz: 4.75, len: 5.6, wid: 1.7, axis: 'x', zone: 'Büyük masa' },
-  a: { cx: 2.6, cz: -2.35, len: 5.6, wid: 1.7, axis: 'x', zone: 'Pencere masası' },
-  b: { cx: 2.6, cz: 1.15, len: 5.6, wid: 1.7, axis: 'x', zone: 'Orta masa' },
-  left: { cx: -4.55, cz: -2.9, len: 3.4, wid: 1.7, axis: 'z', zone: 'Duvar masası' },
-  boss: { cx: -3.0, cz: -6.4, len: 1.8, wid: 0.8, axis: 'x', zone: 'Çalışma odası', desk: true },
-  mgr: { cx: 3.5, cz: -6.4, len: 1.6, wid: 0.8, axis: 'z', zone: 'Okuma odası', desk: true },
-  dining: { cx: -2.95, cz: 6.35, len: 5.2, wid: 1.3, axis: 'x', zone: 'Yemek masası', dining: true },
+  m1: { cx: TX, cz: 1.6, len: 3.6, wid: 1.5, axis: 'x', zone: 'Masa 1' },
+  m2: { cx: TX, cz: -1.8, len: 3.6, wid: 1.5, axis: 'x', zone: 'Masa 2' },
+  m3: { cx: TX, cz: -5.2, len: 4.8, wid: 1.5, axis: 'x', zone: 'Uzun masa' },
 };
 
 // Koltuk: masanın hangi kenarında (n/s/w/e) ve kenar boyunca nerede. Yön: kişi masaya bakar.
@@ -42,42 +37,33 @@ function seatAt(t, edge, along) {
   return { x: t.cx + hx + SEAT_GAP, z: t.cz + along, rot: -Math.PI / 2 };
 }
 
-// Numaralı koltuklar. 1–7 eski sürümlerdeki masa ile aynıdır (bizim masa: üstte 4, altta 3),
-// böylece daha önce seçilen koltuklar yerinde kalır. Diğerleri 8'den başlar.
+// Numaralı koltuklar: 1–6 Masa 1, 7–12 Masa 2, 13–20 Uzun masa (her masada önce kuzey sırası).
+// Numara ağda paylaşıldığı için sıra değişmemeli; yeni koltuklar ancak sona eklenebilir.
+const ROW3 = [-1.15, 0, 1.15];
+const ROW4 = [-1.8, -0.6, 0.6, 1.8];
 const SEAT_DEFS = [
-  [T.us, 'n', -2.04], [T.us, 'n', -0.89], [T.us, 'n', 0.84], [T.us, 'n', 2.08],
-  [T.us, 's', -1.9], [T.us, 's', -0.04], [T.us, 's', 2.11],
-  [T.a, 'n', -1.51], [T.a, 'n', 2.18], [T.a, 's', 0.67], [T.a, 's', 2.23],
-  [T.b, 'n', 0.73], [T.b, 'n', 2.26], [T.b, 's', 0.78], [T.b, 's', 2.06],
-  [T.left, 'w', -1.1], [T.left, 'w', 0], [T.left, 'w', 1.1],
-  [T.boss, 'n', 0],
-  [T.mgr, 'e', 0],
+  ...ROW3.map((a) => [T.m1, 'n', a]), ...ROW3.map((a) => [T.m1, 's', a]),
+  ...ROW3.map((a) => [T.m2, 'n', a]), ...ROW3.map((a) => [T.m2, 's', a]),
+  ...ROW4.map((a) => [T.m3, 'n', a]), ...ROW4.map((a) => [T.m3, 's', a]),
 ];
 export const SEATS = SEAT_DEFS.map(([t, edge, along], i) => {
   const k = SEAT_DEFS.slice(0, i + 1).filter((d) => d[0] === t).length;
   const single = SEAT_DEFS.filter((d) => d[0] === t).length === 1;
   return { ...seatAt(t, edge, along), n: i + 1, table: t, name: single ? t.zone : `${t.zone} · ${k}` };
 });
-/** Koltuğun ekranda görünen adı, ör. "Büyük masa · 3" ya da "Çalışma odası". */
-export const seatName = (n) => SEATS[n - 1]?.name || `Koltuk ${n}`;
+/** Koltuğun ekranda görünen adı, ör. "Masa 1 · 3" ya da "Uzun masa · 2". */
+// Bildirim metinlerinin içine de girdiği için burada çevrilir.
+export const seatName = (n) => t(SEATS[n - 1]?.name || `Koltuk ${n}`);
 
-// Yemek masasının sandalyeleri (kimse oturmaz, süs).
-const DINING_CHAIRS = [
-  ...[-2.3, -1.12, -0.05, 1.08, 2.2].map((a) => seatAt(T.dining, 'n', a)),
-  ...[-2.35, -0.85, 0.65, 2.15].map((a) => seatAt(T.dining, 's', a)),
+// Oda boyları: `seats` o boyda kullanılabilen koltuk sayısı (1..seats). Duvarlar (x0..x1,
+// z0..z1) masaların çevresine göre ayarlıdır; güney duvarı hep aynı yerde durur.
+const TIERS = [
+  { id: 'small', seats: 6, tables: [T.m1], x0: -3.8, x1: 4.4, z0: -1.4, z1: 4.6 },
+  { id: 'medium', seats: 12, tables: [T.m1, T.m2], x0: -4.6, x1: 5.0, z0: -4.6, z1: 4.6 },
+  { id: 'large', seats: 20, tables: [T.m1, T.m2, T.m3], x0: -4.6, x1: 5.0, z0: -8.3, z1: 4.6 },
 ];
-
-// Kapılar (duvar, duvar boyunca merkez, genişlik).
-const DOORS = [
-  { wall: 'w', at: 0, w: 1.3, label: 'Giriş', kind: 'main' },
-  { wall: 'w', at: 3.9, w: 1.1, label: 'Mutfak', kind: 'wood' },
-  { wall: 'e', at: 6.4, w: 1.3, label: 'Balkon kapısı', kind: 'glass' },
-];
-
-// Masada yeri olmayan (koltuğu bilinmeyen) birinin olayları giriş kapısından gelir/gider.
-const DOOR = new THREE.Vector3(-HW + 0.7, 1.5, 0);
-
-const CAM_HOME = { pos: new THREE.Vector3(2.2, 15.5, 15.8), target: new THREE.Vector3(0.4, 0, 0.9) };
+/** Gereken koltuk sayısına (kişi sayısı ya da seçilmiş en büyük koltuk numarası) yeten en küçük oda. */
+export const tierFor = (need) => TIERS.find((t) => need <= t.seats) || TIERS[TIERS.length - 1];
 
 // ───────────────────────────── Yardımcılar ─────────────────────────────
 
@@ -156,13 +142,11 @@ export function createOffice(root, hooks = {}) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 120);
-  camera.position.copy(CAM_HOME.pos).multiplyScalar(1.5).add(v3(6, 4, 0));
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.copy(CAM_HOME.target);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  // Oda büyük: sağ tuşla (ya da Shift+sürükle) zeminde kaydırılır; hedef odanın içinde kalır.
+  // Sağ tuşla (ya da Shift+sürükle) zeminde kaydırılır; hedef odanın içinde kalır.
   controls.enablePan = true;
   controls.screenSpacePanning = false;
   controls.panSpeed = 0.8;
@@ -198,254 +182,132 @@ export function createOffice(root, hooks = {}) {
     doorFrame: new THREE.MeshStandardMaterial({ roughness: 0.6 }),
     deskWood: new THREE.MeshStandardMaterial({ roughness: 0.6 }),
     carpet: new THREE.MeshStandardMaterial({ roughness: 1 }),
-    tile: new THREE.MeshStandardMaterial({ roughness: 0.7 }),
-    frame: new THREE.MeshStandardMaterial({ color: 0x9aa0aa, roughness: 0.35, metalness: 0.7 }),
-    glass: new THREE.MeshStandardMaterial({ color: 0xcfe6f2, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false }),
+    sofa: new THREE.MeshStandardMaterial({ roughness: 0.9 }),
+    sofaCushion: new THREE.MeshStandardMaterial({ roughness: 0.95 }),
+    shade: new THREE.MeshStandardMaterial({ color: 0xf3ead8, roughness: 0.8, side: THREE.DoubleSide, emissive: 0xffd9a0, emissiveIntensity: 0 }),
+    book1: new THREE.MeshStandardMaterial({ color: 0xc8553d, roughness: 0.8 }),
+    book2: new THREE.MeshStandardMaterial({ color: 0x3d6fb6, roughness: 0.8 }),
+    book3: new THREE.MeshStandardMaterial({ color: 0xe0b44c, roughness: 0.8 }),
+    book4: new THREE.MeshStandardMaterial({ color: 0x4f8a6a, roughness: 0.8 }),
   };
 
-  // ── Işıklar
+  // ── Işıklar (güneşin yeri ve gölge alanı oda boyuna göre buildRoom'da ayarlanır)
   const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8577, 1.5);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 1.9);
-  sun.position.set(-7, 16, 9);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -11; sun.shadow.camera.right = 11;
-  sun.shadow.camera.top = 11; sun.shadow.camera.bottom = -11;
   sun.shadow.camera.near = 1; sun.shadow.camera.far = 45;
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.02;
   sun.shadow.radius = 4;
-  scene.add(sun);
-  // Masaların üstündeki sarkıt lambaların ışığı (koyu temada belirginleşir).
-  const lampLights = [T.a, T.b, T.us, T.dining].map((t) => {
-    const l = new THREE.PointLight(0xffd9a0, 0, 7, 1.6);
-    l.position.set(t.cx, 1.9, t.cz);
-    scene.add(l);
-    return l;
-  });
+  scene.add(sun, sun.target);
+  // Masaların üstündeki sarkıt lambaların ışığı (koyu temada belirginleşir); odayla birlikte kurulur.
+  let lampLights = [];
+  const lampLevel = () => (pal ? (pal.dark ? 5 : 1.2) : 0);
 
-  // ── Zemin, halılar
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.d), M.floor);
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  scene.add(floor);
+  // ── Kuzey duvarında canlı pano. Oda boyu değişince yalnızca yeri değişir.
+  const boardCanvas = document.createElement('canvas');
+  boardCanvas.width = 1024; boardCanvas.height = 512;
+  const boardTex = new THREE.CanvasTexture(boardCanvas);
+  boardTex.colorSpace = THREE.SRGBColorSpace;
+  boardTex.anisotropy = 4;
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.0), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
+  scene.add(board);
+  let boardSig = '';
+
+  // ── Oda: zemin, duvarlar, masalar ve süsler tek bir grupta durur. Oda boyu değişince grup
+  // atılır (geometriler ve odaya özel malzemeler bırakılır) ve yeni boyla baştan kurulur.
+  // Koltuklar (slots) odadan bağımsızdır: hep aynı yerdedir, boya göre gösterilir/gizlenir.
+  let room = null;
+  let R = null;                                   // etkin oda boyu (TIERS'ten biri)
+  const CAM_HOME = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
+  // Masada yeri olmayan (koltuğu bilinmeyen) birinin olayları kapıdan gelir/gider.
+  const DOOR = new THREE.Vector3();
+  const add = (o) => { room.add(o); return o; };
+
+  function clearRoom() {
+    if (!room) return;
+    scene.remove(room);
+    room.traverse((o) => {
+      o.geometry?.dispose();
+      if (o.material?.userData.own) { o.material.map?.dispose(); o.material.dispose(); }
+      if (o.isLight) o.dispose?.();
+    });
+    room = null;
+  }
+
+  function box(w, h, d, mat, x, y, z, parent = room) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
 
   function rugAt(x, z, w, d, r = 0.4, mat = M.rug) {
     const rug = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(w, d, r)), mat);
     rug.rotation.x = -Math.PI / 2;
     rug.position.set(x, 0.004, z);
     rug.receiveShadow = true;
-    scene.add(rug);
+    add(rug);
   }
-  rugAt(T.us.cx, (T.a.cz + T.us.cz) / 2, T.us.len + 1.6, T.us.cz - T.a.cz + 4.4, 0.6); // çalışma alanı
-  rugAt(-HW + 0.75, DOORS[0].at, 1.0, 1.5, 0.15);                                     // giriş paspası
 
-  // ── Dış duvarlar. Yalnızca içten görünür (arka yüz çizilmez): kamera hangi taraftaysa o
-  // taraftaki duvar kendiliğinden kaybolur, oda her açıdan görünür kalır.
-  [
-    { pos: [0, ROOM.h / 2, -HD], rot: 0, len: ROOM.w },
-    { pos: [0, ROOM.h / 2, HD], rot: Math.PI, len: ROOM.w },
-    { pos: [-HW, ROOM.h / 2, 0], rot: Math.PI / 2, len: ROOM.d },
-    { pos: [HW, ROOM.h / 2, 0], rot: -Math.PI / 2, len: ROOM.d },
-  ].forEach((w) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w.len, ROOM.h), M.wall);
-    m.position.set(...w.pos);
-    m.rotation.y = w.rot;
-    m.receiveShadow = true;
-    scene.add(m);
-  });
-  // Süpürgelik: duvar dibinde ince koyu şerit (zeminle duvarı ayırır).
-  [[0, -HD + 0.01, 0, ROOM.w], [0, HD - 0.01, Math.PI, ROOM.w], [-HW + 0.01, 0, Math.PI / 2, ROOM.d], [HW - 0.01, 0, -Math.PI / 2, ROOM.d]]
-    .forEach(([x, z, rot, len]) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.09), M.trim);
-      m.position.set(x, 0.045, z);
-      m.rotation.y = rot;
-      scene.add(m);
-    });
-
-  // Duvara yapışık düzlem (iç yüze bakar). wall: 'w' | 'e' | 'n' | 's'
+  // Duvara yapışık düzlem (iç yüze bakar). wall: 'w' | 'e' | 'n' | 's'; `at` duvar boyunca konum.
   function onWall(wall, at, y, w, h, mat, off = 0.012) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-    if (wall === 'w') { m.position.set(-HW + off, y, at); m.rotation.y = Math.PI / 2; }
-    if (wall === 'e') { m.position.set(HW - off, y, at); m.rotation.y = -Math.PI / 2; }
-    if (wall === 'n') { m.position.set(at, y, -HD + off); }
-    if (wall === 's') { m.position.set(at, y, HD - off); m.rotation.y = Math.PI; }
-    scene.add(m);
-    return m;
+    if (wall === 'w') { m.position.set(R.x0 + off, y, at); m.rotation.y = Math.PI / 2; }
+    if (wall === 'e') { m.position.set(R.x1 - off, y, at); m.rotation.y = -Math.PI / 2; }
+    if (wall === 'n') { m.position.set(at, y, R.z0 + off); }
+    if (wall === 's') { m.position.set(at, y, R.z1 - off); m.rotation.y = Math.PI; }
+    return add(m);
   }
-
-  // Doğu duvarında balkona bakan geniş pencereler
-  for (const z of [-3.6, -0.6, 2.4]) {
-    onWall('e', z, 1.65, 2.5, 1.9, M.windowFrame);
-    for (const dz of [-0.6, 0.6]) onWall('e', z + dz, 1.65, 1.1, 1.7, M.window, 0.02);
-  }
-
-  // Kapılar: kasa + kanat (+ cam kapıda ışık). Üstlerinde tabela.
-  const signs = [];
-  for (const d of DOORS) {
-    onWall(d.wall, d.at, 1.1, d.w + 0.16, 2.28, M.doorFrame);
-    const leaf = d.kind === 'glass' ? M.window : d.kind === 'main' ? M.accent : M.door;
-    onWall(d.wall, d.at, 1.06, d.w, 2.12, leaf, 0.02);
-    if (d.kind !== 'glass') {
-      const handle = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), M.metal);
-      const s = d.wall === 'w' ? 1 : -1;
-      handle.position.set((d.wall === 'w' ? -HW : HW) + s * 0.05, 1.02, d.at + d.w / 2 - 0.14);
-      scene.add(handle);
-    }
-    signs.push(sign(d.label, d.wall === 'w' ? -HW + 0.35 : HW - 0.35, 2.55, d.at, d.kind === 'main'));
-  }
-
-  // ── Kuzeydeki küçük odalar: cam bölmeler, alüminyum kasa, kapı boşlukları
-  function glassWall(x0, z0, x1, z1, gaps = []) {
-    const horiz = z0 === z1;
-    const a = horiz ? x0 : z0, b = horiz ? x1 : z1;
-    const parts = [];
-    let cur = a;
-    for (const [g0, g1] of gaps) { parts.push([cur, g0]); cur = g1; }
-    parts.push([cur, b]);
-    for (const [p0, p1] of parts) {
-      const len = p1 - p0;
-      if (len <= 0.02) continue;
-      const mid = (p0 + p1) / 2;
-      const glass = new THREE.Mesh(new THREE.BoxGeometry(horiz ? len : 0.03, 2.4, horiz ? 0.03 : len), M.glass);
-      glass.position.set(horiz ? mid : x0, 1.2, horiz ? z0 : mid);
-      glass.renderOrder = 2;
-      scene.add(glass);
-      for (const y of [0.03, 2.42]) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(horiz ? len : 0.06, 0.06, horiz ? 0.06 : len), M.frame);
-        rail.position.set(horiz ? mid : x0, y, horiz ? z0 : mid);
-        scene.add(rail);
-      }
-      for (const e of [p0, p1]) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.45, 0.06), M.frame);
-        post.position.set(horiz ? e : x0, 1.22, horiz ? z0 : e);
-        scene.add(post);
-      }
-    }
-  }
-  glassWall(-HW, ROOMS_Z, HW, ROOMS_Z, [[-1.5, -0.55], [0.15, 1.1]]);
-  glassWall(DIVIDER_X, -HD, DIVIDER_X, ROOMS_Z);
-  // Odaların zemini hafif farklı (halı kaplama)
-  rugAt((-HW + DIVIDER_X) / 2, (ROOMS_Z - HD) / 2, DIVIDER_X + HW - 0.3, HD + ROOMS_Z - 0.3, 0.1, M.carpet);
-  rugAt((HW + DIVIDER_X) / 2, (ROOMS_Z - HD) / 2, HW - DIVIDER_X - 0.3, HD + ROOMS_Z - 0.3, 0.1, M.carpet);
-  signs.push(sign('Çalışma odası', T.boss.cx, 2.75, ROOMS_Z - 0.6));
-  signs.push(sign('Okuma odası', 2.0, 2.75, ROOMS_Z - 0.6));
-  signs.push(sign('Yemek masası', T.dining.cx, 2.3, T.dining.cz));
-
-  // Batı duvarında canlı pano (giriş ile mutfak kapısı arasında)
-  const boardCanvas = document.createElement('canvas');
-  boardCanvas.width = 1024; boardCanvas.height = 512;
-  const boardTex = new THREE.CanvasTexture(boardCanvas);
-  boardTex.colorSpace = THREE.SRGBColorSpace;
-  boardTex.anisotropy = 4;
-  onWall('w', 1.95, 1.62, 2.0, 1.0, new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }), 0.02);
-  let boardSig = '';
 
   // ── Masalar
   function buildTable(t) {
     const sx = t.axis === 'x' ? t.len : t.wid;
     const sz = t.axis === 'x' ? t.wid : t.len;
     const top = new THREE.Mesh(
-      new THREE.ExtrudeGeometry(roundedRect(sx, sz, t.desk ? 0.05 : 0.14), {
+      new THREE.ExtrudeGeometry(roundedRect(sx, sz, 0.14), {
         depth: 0.045, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 10,
       }),
-      t.desk ? M.deskWood : M.wood,
+      M.wood,
     );
     top.geometry.rotateX(-Math.PI / 2);
     top.position.set(t.cx, TOP - 0.057, t.cz);
     top.castShadow = true;
     top.receiveShadow = true;
-    scene.add(top);
-    if (t.desk) {
-      // Çalışma masası: iki yan panel ve ön perde
-      for (const s of [-1, 1]) {
-        const panel = new THREE.Mesh(new THREE.BoxGeometry(t.axis === 'x' ? 0.05 : sx - 0.06, TOP - 0.06, t.axis === 'x' ? sz - 0.06 : 0.05), M.deskWood);
-        panel.position.set(t.cx + (t.axis === 'x' ? s * (sx / 2 - 0.05) : 0), (TOP - 0.06) / 2, t.cz + (t.axis === 'x' ? 0 : s * (sz / 2 - 0.05)));
-        panel.castShadow = true;
-        scene.add(panel);
-      }
-      return;
-    }
+    add(top);
     const long = t.axis === 'x' ? sx : sz;
     const short = t.axis === 'x' ? sz : sx;
     for (const u of [-long / 2 + 0.45, long / 2 - 0.45]) {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(t.axis === 'x' ? 0.07 : short - 0.5, TOP - 0.06, t.axis === 'x' ? short - 0.5 : 0.07), M.metal);
-      leg.position.set(t.cx + (t.axis === 'x' ? u : 0), (TOP - 0.06) / 2, t.cz + (t.axis === 'x' ? 0 : u));
-      leg.castShadow = true;
-      scene.add(leg);
+      box(t.axis === 'x' ? 0.07 : short - 0.5, TOP - 0.06, t.axis === 'x' ? short - 0.5 : 0.07, M.metal,
+        t.cx + (t.axis === 'x' ? u : 0), (TOP - 0.06) / 2, t.cz + (t.axis === 'x' ? 0 : u));
     }
-    if (!t.dining) {
-      const hub = new THREE.Mesh(new THREE.BoxGeometry(t.axis === 'x' ? 0.9 : 0.16, 0.025, t.axis === 'x' ? 0.16 : 0.9), M.metal);
-      hub.position.set(t.cx, TOP + 0.012, t.cz);
-      scene.add(hub);
-    } else {
-      // Yemek masasında sürahi ve bardaklar
-      const jug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.24, 18), M.glass);
-      jug.position.set(t.cx, TOP + 0.12, t.cz);
-      scene.add(jug);
-      for (const dx of [-1.6, 0, 1.6]) {
-        const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.1, 0.07, 22), M.pot);
-        bowl.position.set(t.cx + dx + 0.5, TOP + 0.035, t.cz);
-        scene.add(bowl);
-      }
-    }
+    const hub = new THREE.Mesh(new THREE.BoxGeometry(t.axis === 'x' ? 0.9 : 0.16, 0.025, t.axis === 'x' ? 0.16 : 0.9), M.metal);
+    hub.position.set(t.cx, TOP + 0.012, t.cz);
+    add(hub);
     // Sarkıt lambalar
-    for (const u of t.dining ? [-1.3, 1.3] : long > 4 ? [-1.4, 1.4] : [0]) {
+    for (const u of long > 4 ? [-1.4, 1.4] : [-0.9, 0.9]) {
       const x = t.cx + (t.axis === 'x' ? u : 0), z = t.cz + (t.axis === 'x' ? 0 : u);
       const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.36, 0.2, 32, 1, true), M.lamp);
       shade.position.set(x, 2.05, z);
-      scene.add(shade);
+      add(shade);
       const glow = new THREE.Mesh(new THREE.CircleGeometry(0.34, 32), M.lampGlow);
       glow.rotation.x = Math.PI / 2;
       glow.position.set(x, 1.96, z);
-      scene.add(glow);
-      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, ROOM.h - 2.15, 6), M.lamp);
-      cable.position.set(x, 2.15 + (ROOM.h - 2.15) / 2, z);
-      scene.add(cable);
+      add(glow);
+      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, ROOM_H - 2.15, 6), M.lamp);
+      cable.position.set(x, 2.15 + (ROOM_H - 2.15) / 2, z);
+      add(cable);
     }
-  }
-  Object.values(T).forEach(buildTable);
-
-  // Yemek masasının ahşap sandalyeleri
-  for (const c of DINING_CHAIRS) {
-    const g = new THREE.Group();
-    g.position.set(c.x, 0, c.z);
-    g.rotation.y = c.rot;
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.4), M.deskWood);
-    seat.position.y = 0.46;
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.04), M.deskWood);
-    back.position.set(0, 0.7, -0.19);
-    g.add(seat, back);
-    for (const [lx, lz] of [[-0.18, -0.17], [0.18, -0.17], [-0.18, 0.17], [0.18, 0.17]]) {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.46, 0.035), M.deskWood);
-      leg.position.set(lx, 0.23, lz);
-      g.add(leg);
-    }
-    g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-    scene.add(g);
+    const l = new THREE.PointLight(0xffd9a0, lampLevel(), 7, 1.6);
+    l.position.set(t.cx, 1.9, t.cz);
+    lampLights.push(add(l));
   }
 
-  // ── Balkon (doğu duvarının dışında): karo zemin, cam korkuluk, saksılar
-  const balcony = new THREE.Mesh(new THREE.PlaneGeometry(BALCONY.x1 - BALCONY.x0, ROOM.d), M.tile);
-  balcony.rotation.x = -Math.PI / 2;
-  balcony.position.set((BALCONY.x0 + BALCONY.x1) / 2, 0.002, 0);
-  balcony.receiveShadow = true;
-  scene.add(balcony);
-  const railGlass = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.0, ROOM.d), M.glass);
-  railGlass.position.set(BALCONY.x1, 0.5, 0);
-  scene.add(railGlass);
-  const railTop = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, ROOM.d), M.frame);
-  railTop.position.set(BALCONY.x1, 1.02, 0);
-  scene.add(railTop);
-  for (const z of [-HD, HD]) {
-    const end = new THREE.Mesh(new THREE.BoxGeometry(BALCONY.x1 - BALCONY.x0, 1.0, 0.03), M.glass);
-    end.position.set((BALCONY.x0 + BALCONY.x1) / 2, 0.5, z);
-    scene.add(end);
-  }
-  signs.push(sign('Balkon', (BALCONY.x0 + BALCONY.x1) / 2, 2.0, -1.5));
-
-  // ── Bitkiler
+  // ── Süsler
   function plant(x, z, s = 1) {
     const g = new THREE.Group();
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.2, 0.5, 24), M.pot);
@@ -463,36 +325,205 @@ export function createOffice(root, hooks = {}) {
     }
     g.position.set(x, 0, z);
     g.scale.setScalar(s);
-    scene.add(g);
+    add(g);
   }
-  plant(-HW + 0.45, -HD + 3.0, 1.1);   // duvar masasının kuzeyi
-  plant(HW - 0.45, -0.6 + 1.5, 0.9);   // pencere masaları arası
-  plant(-HW + 0.45, HD - 0.45, 1.0);   // güneybatı köşesi
-  plant(-6.05, -7.35, 0.8);            // çalışma odası köşesi
-  plant(6.05, -7.35, 0.8);             // yönetici odası köşesi
-  for (const z of [-6.2, -2.0, 2.2]) plant((BALCONY.x0 + BALCONY.x1) / 2, z, 0.85);
 
-  // ── Alan tabelaları: kameraya dönük küçük etiketler
-  function sign(text, x, y, z, strong = false) {
-    const tex = canvasTexture(512, 128, (c, w, h) => {
-      c.font = '600 54px "Segoe UI", system-ui, sans-serif';
-      const tw = Math.min(w - 20, c.measureText(text).width + 64);
-      const x0 = (w - tw) / 2;
-      c.fillStyle = strong ? (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#5b4fd1') : 'rgba(20,21,24,0.72)';
-      c.beginPath();
-      c.roundRect(x0, 18, tw, 92, 46);
-      c.fill();
-      c.fillStyle = '#ffffff';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(text, w / 2, 66);
+  /** Kanepe (yerel eksende +z yönüne bakar; uzunluğu x boyunca). */
+  function sofa(x, z, rot, len = 2.1) {
+    const g = new THREE.Group();
+    box(len, 0.34, 0.86, M.sofa, 0, 0.22, 0, g);                        // gövde
+    box(len, 0.5, 0.2, M.sofa, 0, 0.62, -0.33, g);                      // sırt
+    for (const s of [-1, 1]) box(0.18, 0.56, 0.86, M.sofa, s * (len / 2 - 0.09), 0.33, 0, g); // kolçaklar
+    const cw = (len - 0.4) / 2;
+    for (const s of [-1, 1]) {
+      box(cw - 0.03, 0.13, 0.62, M.sofaCushion, s * cw / 2, 0.45, 0.08, g);          // oturak minderi
+      box(cw - 0.1, 0.36, 0.12, M.sofaCushion, s * cw / 2, 0.68, -0.18, g).rotation.x = -0.18; // sırt minderi
+    }
+    const pillow = box(0.34, 0.3, 0.1, M.accent, -len / 2 + 0.4, 0.66, -0.06, g);   // kırlent
+    pillow.rotation.set(-0.3, 0.35, 0.12);
+    g.position.set(x, 0, z);
+    g.rotation.y = rot;
+    add(g);
+  }
+
+  /** Tek kişilik koltuk (kanepenin küçüğü). */
+  function armchair(x, z, rot) {
+    const g = new THREE.Group();
+    box(0.86, 0.34, 0.82, M.sofa, 0, 0.22, 0, g);
+    box(0.86, 0.5, 0.2, M.sofa, 0, 0.62, -0.31, g);
+    for (const s of [-1, 1]) box(0.16, 0.52, 0.82, M.sofa, s * 0.35, 0.33, 0, g);
+    box(0.52, 0.13, 0.6, M.sofaCushion, 0, 0.45, 0.07, g);
+    g.position.set(x, 0, z);
+    g.rotation.y = rot;
+    add(g);
+  }
+
+  /** Yuvarlak sehpa: üstünde bir kupa ve iki kitap. */
+  function coffeeTable(x, z) {
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.04, 32), M.wood);
+    top.position.set(x, 0.42, z);
+    top.castShadow = true;
+    top.receiveShadow = true;
+    add(top);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.16, 0.4, 16), M.metal);
+    leg.position.set(x, 0.2, z);
+    add(leg);
+    const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.1, 16), M.pot);
+    mug.position.set(x + 0.18, 0.49, z - 0.1);
+    add(mug);
+    box(0.26, 0.04, 0.2, M.book1, x - 0.1, 0.46, z + 0.1).rotation.y = 0.3;
+    box(0.24, 0.035, 0.18, M.book3, x - 0.1, 0.497, z + 0.1).rotation.y = 0.15;
+  }
+
+  /** Ayaklı lamba (açık renk başlık; koyu temada parlar). */
+  function floorLamp(x, z) {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.03, 24), M.lamp);
+    base.position.set(x, 0.015, z);
+    add(base);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.5, 8), M.lamp);
+    pole.position.set(x, 0.78, z);
+    pole.castShadow = true;
+    add(pole);
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.24, 0.3, 28, 1, true), M.shade);
+    shade.position.set(x, 1.6, z);
+    shade.castShadow = true;
+    add(shade);
+  }
+
+  /** Kuzey duvarına dayalı kitaplık: raflar ve sıra sıra kitaplar. */
+  function bookshelf(x, w = 1.6, h = 2.0) {
+    const d = 0.34;
+    const z = R.z0 + d / 2 + 0.02;
+    const g = new THREE.Group();
+    for (const s of [-1, 1]) box(0.04, h, d, M.deskWood, s * (w / 2 - 0.02), h / 2, 0, g);
+    box(w, h, 0.02, M.deskWood, 0, h / 2, -d / 2 + 0.01, g);   // arka pano
+    const shelves = 5;
+    const books = [M.book1, M.book2, M.book3, M.book4];
+    const bookGeo = new THREE.BoxGeometry(1, 1, 1);
+    let r = hash(`${x}|${w}`);
+    for (let i = 0; i < shelves; i++) {
+      const y = 0.05 + (i * (h - 0.08)) / (shelves - 1);
+      box(w - 0.06, 0.03, d - 0.02, M.deskWood, 0, y, 0.01, g);
+      if (i === shelves - 1) break;
+      // Rafı soldan sağa kitaplarla doldur; arada bir boşluk ya da yatık kitap.
+      let bx = -w / 2 + 0.07;
+      while (bx < w / 2 - 0.12) {
+        r = Math.imul(r ^ (r >>> 13), 1103515245) + 12345 >>> 0;
+        const bw = 0.035 + (r % 5) * 0.012;
+        const bh = 0.22 + ((r >>> 4) % 6) * 0.025;
+        if ((r >>> 9) % 9 === 0) { bx += 0.12; continue; }
+        const b = new THREE.Mesh(bookGeo, books[(r >>> 6) % books.length]);
+        b.scale.set(bw, bh, 0.2 + ((r >>> 11) % 3) * 0.02);
+        b.position.set(bx + bw / 2, y + 0.015 + bh / 2, 0.02);
+        b.castShadow = true;
+        g.add(b);
+        bx += bw + 0.004;
+      }
+    }
+    g.position.set(x, 0, z);
+    add(g);
+  }
+
+  function buildRoom(tier) {
+    clearRoom();
+    R = tier;
+    room = new THREE.Group();
+    scene.add(room);
+    lampLights = [];
+    const w = R.x1 - R.x0, d = R.z1 - R.z0;
+    const cx = (R.x0 + R.x1) / 2, cz = (R.z0 + R.z1) / 2;
+
+    // Zemin
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), M.floor);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(cx, 0, cz);
+    floor.receiveShadow = true;
+    add(floor);
+
+    // Dış duvarlar. Yalnızca içten görünür (arka yüz çizilmez): kamera hangi taraftaysa o
+    // taraftaki duvar kendiliğinden kaybolur, oda her açıdan görünür kalır.
+    [
+      { pos: [cx, ROOM_H / 2, R.z0], rot: 0, len: w },
+      { pos: [cx, ROOM_H / 2, R.z1], rot: Math.PI, len: w },
+      { pos: [R.x0, ROOM_H / 2, cz], rot: Math.PI / 2, len: d },
+      { pos: [R.x1, ROOM_H / 2, cz], rot: -Math.PI / 2, len: d },
+    ].forEach((o) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(o.len, ROOM_H), M.wall);
+      m.position.set(...o.pos);
+      m.rotation.y = o.rot;
+      m.receiveShadow = true;
+      add(m);
     });
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
-    sp.scale.set(2.6, 0.65, 1);
-    sp.position.set(x, y, z);
-    sp.renderOrder = 5;
-    scene.add(sp);
-    return sp;
+    // Süpürgelik: duvar dibinde ince koyu şerit (zeminle duvarı ayırır).
+    onWall('n', cx, 0.045, w, 0.09, M.trim, 0.01);
+    onWall('s', cx, 0.045, w, 0.09, M.trim, 0.01);
+    onWall('w', cz, 0.045, d, 0.09, M.trim, 0.01);
+    onWall('e', cz, 0.045, d, 0.09, M.trim, 0.01);
+
+    // Doğu duvarında sıra sıra pencereler
+    for (let z = R.z0 + 1.5; z <= R.z1 - 1.4; z += 3) {
+      onWall('e', z, 1.65, 2.5, 1.9, M.windowFrame);
+      for (const dz of [-0.6, 0.6]) onWall('e', z + dz, 1.65, 1.1, 1.7, M.window, 0.02);
+    }
+
+    // Batı duvarında, güneye yakın kapı (kasa + kanat + kol) ve önünde paspas.
+    const doorZ = R.z1 - 1.6;
+    onWall('w', doorZ, 1.1, 1.16, 2.28, M.doorFrame);
+    onWall('w', doorZ, 1.06, 1.0, 2.12, M.door, 0.02);
+    const handle = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), M.metal);
+    handle.position.set(R.x0 + 0.05, 1.02, doorZ + 0.36);
+    add(handle);
+    rugAt(R.x0 + 0.75, doorZ, 1.0, 1.4, 0.15);
+    DOOR.set(R.x0 + 0.7, 1.5, doorZ);
+
+    // Pano kuzey duvarında, masaların karşısında.
+    board.position.set(TX, 1.62, R.z0 + 0.02);
+
+    // Çalışma alanı halısı ve masalar
+    const zs = R.tables.map((t) => t.cz);
+    const longest = Math.max(...R.tables.map((t) => t.len));
+    rugAt(TX, (Math.min(...zs) + Math.max(...zs)) / 2, longest + 1.6, Math.max(...zs) - Math.min(...zs) + 4.0, 0.6);
+    R.tables.forEach(buildTable);
+
+    // Oturma köşesi: batı duvarına dayalı kanepe, önünde sehpa ve halı, yanında ayaklı lamba.
+    const sofaZ = R.z0 + d * 0.42;
+    rugAt(R.x0 + 1.35, sofaZ, 2.3, 2.9, 0.3, M.carpet);
+    sofa(R.x0 + 0.47, sofaZ, Math.PI / 2);
+    coffeeTable(R.x0 + 1.55, sofaZ);
+    floorLamp(R.x0 + 0.35, sofaZ - 1.35);
+    plant(R.x0 + 0.45, sofaZ + 1.45, 0.8);
+
+    // Kitaplık (büyük odada iki tane) ve okuma koltuğu.
+    bookshelf(R.x0 + 1.5);
+    if (R.seats > 6) {
+      armchair(R.x0 + 1.0, R.z0 + 1.35, Math.PI * 0.8);
+      floorLamp(R.x0 + 0.35, R.z0 + 0.45);
+    }
+    if (R.seats > 12) {
+      bookshelf(R.x1 - 1.8);
+      plant(R.x1 - 0.45, (R.z0 + R.z1) / 2 - 1.5, 0.9);
+    }
+
+    // Köşelerde bitkiler
+    plant(R.x1 - 0.45, R.z0 + 0.45, R.seats > 12 ? 1.1 : 0.9);
+    plant(R.x1 - 0.45, R.z1 - 0.45, 1.0);
+    plant(R.x0 + 0.45, R.z1 - 0.45, 0.9);
+
+    // Güneş ve gölge alanı odayı kaplasın.
+    const half = Math.max(w, d) / 2 + 1.5;
+    sun.position.set(cx - 7, 16, cz + 9);
+    sun.target.position.set(cx, 0, cz);
+    Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half });
+    sun.shadow.camera.updateProjectionMatrix();
+
+    // Kamera: oda ne kadar büyükse o kadar uzaktan bakar; kaydırma sınırı odanın kendisi.
+    const k = Math.max(0.62, w / 13, d / 15.6);
+    CAM_HOME.target.set(cx + 0.3, 0, cz + 0.5 * k);
+    CAM_HOME.pos.copy(CAM_HOME.target).add(v3(1.8, 15.5, 14.9).multiplyScalar(k));
+    controls.maxDistance = Math.max(18, 30 * k);
+
+    // Bu boyda olmayan koltuklar gizlenir.
+    slots.forEach((s, i) => { s.g.visible = i < R.seats; });
   }
 
   // ── Ortak geometriler (her kişi aynılarını kullanır)
@@ -644,7 +675,9 @@ export function createOffice(root, hooks = {}) {
     M.deskWood.color.set(dark ? 0x6e5440 : 0xb58f68);
     M.door.color.set(dark ? 0x5a4636 : 0xa98462);
     M.doorFrame.color.set(dark ? 0x3a3a44 : 0xe8e4dc);
-    M.tile.color.set(dark ? 0x3a3836 : 0xd8d2c8);
+    M.sofa.color.set(dark ? 0x3c4152 : 0x8e9bb0);
+    M.sofaCushion.color.set(dark ? 0x4a5064 : 0xa9b4c6);
+    M.shade.emissiveIntensity = dark ? 0.9 : 0.15;
     M.trim.color.set(dark ? 0x101114 : 0x8a857c);
     M.accent.color.copy(pal.accent);
     M.window.color.set(dark ? 0x1d2f55 : 0xd8ecff);
@@ -654,7 +687,7 @@ export function createOffice(root, hooks = {}) {
     hemi.color.set(dark ? 0x9aa0d8 : 0xffffff);
     hemi.groundColor.set(dark ? 0x2a2420 : 0x8a8577);
     sun.intensity = dark ? 0.85 : 1.9;
-    lampLights.forEach((l) => { l.intensity = dark ? 5 : 1.2; });
+    lampLights.forEach((l) => { l.intensity = lampLevel(); });
     renderer.toneMappingExposure = dark ? 1.05 : 1;
     for (const s of slots) s.logoMat.color.copy(pal.accent);
     tubes.forEach((t) => t.recolor());
@@ -765,6 +798,15 @@ export function createOffice(root, hooks = {}) {
    */
   function setPeople(list) {
     const valid = (n) => Number.isInteger(n) && n >= 1 && n <= SEATS.length;
+    // Oda boyu: listedeki herkese (çevrimdışı ama koltuğu bilinenler dahil) yer olsun ve
+    // seçilmiş en büyük koltuk numarası odada bulunsun. Boy değişirse oda baştan kurulur.
+    const need = list.reduce((m, p) => Math.max(m, valid(p.seat) ? p.seat : 0), list.length);
+    const tier = tierFor(need);
+    if (tier !== R) {
+      buildRoom(tier);
+      resetCamera(1.2);
+    }
+    const cap = R.seats;
     // Her bilgisayarda aynı sonuç çıksın: çevrimiçi olan önce, sonra parmak izi sırası.
     const order = [...list].sort((a, b) => (b.online - a.online) || (a.fp < b.fp ? -1 : a.fp > b.fp ? 1 : 0));
     const at = new Array(SEATS.length).fill(null);
@@ -776,7 +818,7 @@ export function createOffice(root, hooks = {}) {
     // Koltuk seçmemiş (ya da koltuğu dolu) çevrimiçi kişiler boş koltuklara oturtulur.
     overflow = [];
     for (const p of rest) {
-      const free = at.findIndex((x) => !x);
+      const free = at.findIndex((x, i) => !x && i < cap);
       if (free < 0) overflow.push(p);
       else at[free] = { ...p, auto: true };
     }
@@ -1171,7 +1213,7 @@ export function createOffice(root, hooks = {}) {
     if (!pal) return;
     const online = slots.filter((s) => s.occ?.online).length + overflow.length;
     const moving = [...tubes.values()].filter((o) => !o.ending).length;
-    const clock = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const clock = new Date().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
     const sig = [online, moving, clock, pal.accentCss, pal.dark].join('|');
     if (sig === boardSig) return;
     boardSig = sig;
@@ -1200,8 +1242,9 @@ export function createOffice(root, hooks = {}) {
       x.font = '500 48px "Segoe UI", system-ui, sans-serif';
       x.fillText(text, 116, y);
     };
-    line(240, '#16a35f', `Burada ${online} kişi çevrimiçi`);
-    line(340, moving ? pal.accentCss : '#b5b8c8', moving ? `${moving} dosya aktarımı sürüyor` : 'Şu an aktarım yok');
+    // Pano bir tuval dokusu; DOM çevirisi buraya ulaşmaz.
+    line(240, '#16a35f', t(`Burada ${online} kişi çevrimiçi`));
+    line(340, moving ? pal.accentCss : '#b5b8c8', t(moving ? `${moving} dosya aktarımı sürüyor` : 'Şu an aktarım yok'));
     boardTex.needsUpdate = true;
   }
 
@@ -1349,7 +1392,7 @@ export function createOffice(root, hooks = {}) {
     const h = renderer.domElement.clientHeight;
     const now = performance.now();
     for (const s of slots) {
-      const show = s.occ || pickMode;
+      const show = s.g.visible && (s.occ || pickMode);
       if (!show) { s.label.hidden = true; continue; }
       const seated = s.occ?.online && s.occ.status !== 'away';
       s.g.localToWorld(_proj.set(0, seated ? HEAD_Y + 0.42 : TOP + 0.45, seated ? 0.03 : 0.25));
@@ -1388,7 +1431,7 @@ export function createOffice(root, hooks = {}) {
     controls.update();
     // Kaydırma odanın dışına çıkmasın.
     const tg = controls.target;
-    tg.set(Math.max(-HW, Math.min(BALCONY.x1, tg.x)), Math.max(0, Math.min(1.5, tg.y)), Math.max(-HD, Math.min(HD, tg.z)));
+    tg.set(Math.max(R.x0, Math.min(R.x1, tg.x)), Math.max(0, Math.min(1.5, tg.y)), Math.max(R.z0, Math.min(R.z1, tg.z)));
     renderer.render(scene, camera);
     updateLabels();
   }
@@ -1405,6 +1448,9 @@ export function createOffice(root, hooks = {}) {
     cancelAnimationFrame(raf);
   }
 
+  buildRoom(TIERS[0]); // ilk setPeople gerekirse daha büyük odaya geçer
+  camera.position.copy(CAM_HOME.pos).multiplyScalar(1.5).add(v3(6, 4, 0));
+  controls.target.copy(CAM_HOME.target);
   applyPalette();
   resetCamera(2.2); // açılışta kamera yukarıdan süzülerek masaya yaklaşır
 
@@ -1412,6 +1458,8 @@ export function createOffice(root, hooks = {}) {
     start, stop, setPeople, message, typing, syncTransfers, setPickMode, resetCamera, fpAt, setDropTarget,
     seats: SEATS.length,
     seatName,
+    /** Şu anki oda boyu: { id: 'small' | 'medium' | 'large', seats } */
+    get room() { return { id: R.id, seats: R.seats }; },
     get pickMode() { return pickMode; },
   };
 }

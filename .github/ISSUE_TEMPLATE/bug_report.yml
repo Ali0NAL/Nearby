@@ -1,0 +1,48 @@
+name: Hata bildir / Bug report
+description: Bir şey beklendiği gibi çalışmıyor. / Something doesn't work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Güvenlik açıkları için issue açmayın, [SECURITY.md](../blob/main/SECURITY.md)'ye bakın.
+        Don't report security issues here — see [SECURITY.md](../blob/main/SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: Ne oldu? / What happened?
+      description: Ne bekliyordunuz, ne oldu? / What did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Nasıl tekrarlanır? / Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+  - type: input
+    id: version
+    attributes:
+      label: Nearby sürümü / Version
+      description: Ayarlar → Güncellemeler / Settings → Updates
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: İşletim sistemi / Operating system
+      multiple: true
+      options: [Windows 11, Windows 10, macOS, Linux]
+    validations:
+      required: true
+  - type: input
+    id: network
+    attributes:
+      label: Ağ / Network
+      placeholder: "Wi-Fi + ethernet, aynı modem / same router"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Ekran görüntüsü, log / Screenshots, logs

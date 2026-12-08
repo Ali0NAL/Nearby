@@ -621,7 +621,12 @@ impl Node {
             self.emit_feedback();
         }
         for (id, text, version) in done_for_me {
-            let title = if version.is_empty() { "İsteğiniz yapıldı 🎉".to_string() } else { format!("İsteğiniz v{version} sürümünde 🎉") };
+            let title = match (version.is_empty(), crate::i18n::is_en()) {
+                (true, false) => "İsteğiniz yapıldı 🎉".to_string(),
+                (true, true) => "Your request is done 🎉".to_string(),
+                (false, false) => format!("İsteğiniz v{version} sürümünde 🎉"),
+                (false, true) => format!("Your request shipped in v{version} 🎉"),
+            };
             self.notify_to(&title, &text, json!({ "view": "feedback", "id": id }));
             self.emit("feedback-done", json!({ "id": id, "text": text, "version": version }));
         }

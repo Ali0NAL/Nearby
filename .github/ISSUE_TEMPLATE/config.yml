@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Güvenlik açığı / Security vulnerability
+    url: https://github.com/Ali0NAL/Nearby/security/advisories/new
+    about: Gizli bildirin, herkese açık issue açmayın. / Report privately, not as a public issue.

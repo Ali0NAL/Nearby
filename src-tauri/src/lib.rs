@@ -3,6 +3,7 @@ mod chat;
 mod clipboard;
 mod config;
 mod discovery;
+mod i18n;
 mod node;
 mod pipeline;
 mod protocol;
@@ -14,6 +15,7 @@ pub mod update;
 
 use chat::{ChatMessage, ConversationSummary};
 use config::Settings;
+use i18n::l;
 use tauri_plugin_notification::NotificationExt;
 use node::{Decision, Emitter, Node, Peer, Transfer};
 use protocol::{DeviceInfo, DEFAULT_PORT};
@@ -337,7 +339,7 @@ fn build_ink_overlay(app: &AppHandle) {
     }
     let Some(mon) = app.primary_monitor().ok().flatten() else { return };
     let built = tauri::WebviewWindowBuilder::new(app, "ink", tauri::WebviewUrl::App("ink.html".into()))
-        .title("Nearby çizim katmanı")
+        .title(l("Nearby çizim katmanı", "Nearby drawing layer"))
         .decorations(false)
         .transparent(true)
         .always_on_top(true)
@@ -437,7 +439,7 @@ async fn dock_set(app: AppHandle, enabled: bool, side: String) {
     }
     if app.get_webview_window("dock").is_none() {
         let built = tauri::WebviewWindowBuilder::new(&app, "dock", tauri::WebviewUrl::App("dock.html".into()))
-            .title("Nearby bırakma alanı")
+            .title(l("Nearby bırakma alanı", "Nearby drop zone"))
             .decorations(false)
             .transparent(true)
             .always_on_top(true)
@@ -1006,6 +1008,42 @@ fn safe_url(raw: &str) -> Option<String> {
     ok.then_some(url)
 }
 
+// ───────────────────────────── Dil ─────────────────────────────
+
+/// Tepsi menüsü öğeleri (dil değişince etiketleri güncellenir).
+struct TrayItems {
+    show: MenuItem<tauri::Wry>,
+    quit: MenuItem<tauri::Wry>,
+}
+
+fn tray_labels() -> (&'static str, &'static str) {
+    (l("Nearby'ı aç", "Open Nearby"), l("Çıkış", "Quit"))
+}
+
+/// Arayüz açılışta (ve dil değişince) kendi dilini bildirir ("tr" | "en"). Yerel metinler
+/// (tepsi, bildirimler, pencere başlıkları, Gezgin menüsü) bu dile geçer.
+#[tauri::command]
+fn set_language(app: AppHandle, node: NodeState, lang: String) {
+    let was_en = i18n::is_en();
+    i18n::set(&lang);
+    let en = i18n::is_en();
+    if let Some(items) = app.try_state::<TrayItems>() {
+        let (show, quit) = tray_labels();
+        let _ = items.show.set_text(show);
+        let _ = items.quit.set_text(quit);
+    }
+    if let Some(w) = app.get_webview_window("ink") {
+        let _ = w.set_title(l("Nearby çizim katmanı", "Nearby drawing layer"));
+    }
+    if let Some(w) = app.get_webview_window("dock") {
+        let _ = w.set_title(l("Nearby bırakma alanı", "Nearby drop zone"));
+    }
+    // Gezgin menüsü yazıldığı andaki dille kalır: dil değiştiyse yeniden yazılır.
+    if en != was_en && node.settings().shell_menu {
+        std::thread::spawn(|| shell::apply(true));
+    }
+}
+
 fn show_main(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
@@ -1029,7 +1067,7 @@ fn notify_background(app: &AppHandle, title: &str, body: &str, target: serde_jso
     if in_front(app) && !locked {
         return;
     }
-    let (title, body) = if locked { ("Nearby", "Yeni bir bildiriminiz var") } else { (title, body) };
+    let (title, body) = if locked { ("Nearby", l("Yeni bir bildiriminiz var", "You have a new notification")) } else { (title, body) };
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.request_user_attention(Some(tauri::UserAttentionType::Informational));
     }
@@ -1276,13 +1314,19 @@ pub fn run() {
                 match event {
                     // Onay bekleyen gönderim: bildirim + pencereyi öne getir.
                     "incoming" => {
-                        let name = payload["device"]["name"].as_str().unwrap_or("Bir cihaz");
+                        let name = payload["device"]["name"].as_str().unwrap_or(l("Bir cihaz", "A device"));
                         let count = payload["fileCount"].as_u64().unwrap_or(0);
                         let total = payload["total"].as_u64().unwrap_or(0);
+                        let (title, body) = if i18n::is_en() {
+                            let files = if count == 1 { "file" } else { "files" };
+                            (format!("{name} wants to send files"), format!("{count} {files} · {} — click to review", node::fmt_bytes(total)))
+                        } else {
+                            (format!("{name} dosya göndermek istiyor"), format!("{count} dosya · {} — onaylamak için tıklayın", node::fmt_bytes(total)))
+                        };
                         notify_background(
                             &emit_handle,
-                            &format!("{name} dosya göndermek istiyor"),
-                            &format!("{count} dosya · {} — onaylamak için tıklayın", node::fmt_bytes(total)),
+                            &title,
+                            &body,
                             serde_json::json!({ "view": "transfers" }),
                         );
                         if let Some(w) = emit_handle.get_webview_window("main") {
@@ -1313,11 +1357,12 @@ pub fn run() {
                     }
                     // Ekran paylaşımı daveti
                     "screen-offer" if !do_not_disturb(&emit_handle) => {
-                        let name = payload["name"].as_str().unwrap_or("Biri");
+                        let name = payload["name"].as_str().unwrap_or(l("Biri", "Someone"));
+                        let title = if i18n::is_en() { format!("{name} is sharing their screen") } else { format!("{name} ekranını paylaşıyor") };
                         notify_background(
                             &emit_handle,
-                            &format!("{name} ekranını paylaşıyor"),
-                            "İzlemek için tıklayın",
+                            &title,
+                            l("İzlemek için tıklayın", "Click to watch"),
                             serde_json::json!({ "view": "screen", "session": payload["session"] }),
                         );
                     }
@@ -1359,8 +1404,12 @@ pub fn run() {
                     let h = handle.clone();
                     tauri::async_runtime::spawn(async move {
                         tokio::time::sleep(Duration::from_secs(3)).await;
-                        let body = format!("Sürüm {previous} → {}. Yenilikleri görmek için tıklayın.", update::CURRENT_VERSION);
-                        show_notification(&h, "Nearby güncellendi", &body, serde_json::json!({ "view": "main" }));
+                        let body = if i18n::is_en() {
+                            format!("Version {previous} → {}. Click to see what's new.", update::CURRENT_VERSION)
+                        } else {
+                            format!("Sürüm {previous} → {}. Yenilikleri görmek için tıklayın.", update::CURRENT_VERSION)
+                        };
+                        show_notification(&h, l("Nearby güncellendi", "Nearby updated"), &body, serde_json::json!({ "view": "main" }));
                         let _ = h.emit("updated", serde_json::json!({ "from": previous, "to": update::CURRENT_VERSION }));
                     });
                 }
@@ -1386,9 +1435,12 @@ pub fn run() {
             }
 
             // Sistem tepsisi
-            let show = MenuItem::with_id(app, "show", "Nearby'ı aç", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Çıkış", true, None::<&str>)?;
+            // Öğeler saklanır: arayüz dili bildirince (set_language) etiketleri güncellenir.
+            let (show_label, quit_label) = tray_labels();
+            let show = MenuItem::with_id(app, "show", show_label, true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", quit_label, true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &quit])?;
+            app.manage(TrayItems { show, quit });
             let mut tray = TrayIconBuilder::with_id("main")
                 .tooltip("Nearby")
                 .menu(&menu)
@@ -1426,6 +1478,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             get_snapshot,
+            set_language,
             update_settings,
             send_paths,
             respond_incoming,

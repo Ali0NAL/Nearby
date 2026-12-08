@@ -3,11 +3,13 @@
 // Kullanım: openRecap(data, { kind: 'year' | 'week', title, range, helpers })
 //   helpers: { esc, grad, face, fmtBytes, myName, onClose }
 
+import { t, LOCALE } from './i18n.js';
+
 const DAY_NAMES = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 const DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const SLIDE_MS = 6500;
-const nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
-const nf1 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+const nf0 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
 // Karşılaştırmalar için kabaca değerler.
 const FLOPPY = 1.44e6;          // 3,5" disket
@@ -194,13 +196,13 @@ function buildSlides(d, kind, h) {
     });
   }
 
-  // 6. En çok çalıştığın kişi
+  // 6. En çok paylaştığın kişi
   const top = d.people[0];
   if (top) {
     slides.push({
       c: ['#db2777', '#f59e0b', '#7c3aed'], fx: 'confetti',
       html: `<div class="wr-center">
-        <div class="wr-kicker wr-up" style="--d:.1s">${year ? 'Bu yıl en çok onunla çalıştın' : 'Geçen haftanın yıldızı'}</div>
+        <div class="wr-kicker wr-up" style="--d:.1s">${year ? 'Bu yıl en çok onunla paylaştın' : 'Geçen haftanın yıldızı'}</div>
         <div class="wr-hero-av wr-pop" style="--d:.5s">
           <i class="r1"></i><i class="r2"></i><i class="r3"></i>
           <span class="avatar" style="background:${grad(top.fp)}">${face(top.fp, top.name)}</span>
@@ -426,7 +428,7 @@ function countUp(root) {
   root.querySelectorAll('[data-count]').forEach((el) => {
     const target = Number(el.dataset.count) || 0;
     const dec = Number(el.dataset.dec) || 0;
-    const fmt = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const fmt = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: dec, maximumFractionDigits: dec });
     const dur = 1600;
     const t0 = performance.now() + 250;
     const step = (now) => {
@@ -464,7 +466,8 @@ async function summaryImage(slide, title, who) {
   x.fillText('Nearby', 80, 120);
   x.globalAlpha = 1;
   x.font = '800 92px "Segoe UI", system-ui, sans-serif';
-  x.fillText(title, 80, 230);
+  // Tuval DOM değil; metinler burada çevrilir.
+  x.fillText(t(title), 80, 230);
   x.font = '500 40px "Segoe UI", system-ui, sans-serif';
   x.globalAlpha = 0.85;
   x.fillText(who, 80, 295);
@@ -483,12 +486,12 @@ async function summaryImage(slide, title, who) {
     x.font = '64px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
     x.fillText(r[0], bx + 34, by + 84);
     x.font = '800 54px "Segoe UI", system-ui, sans-serif';
-    let val = r[1];
+    let val = t(String(r[1]));
     while (x.measureText(val).width > 380 && val.length > 3) val = `${val.slice(0, -2)}…`;
     x.fillText(val, bx + 34, by + 152);
     x.font = '500 30px "Segoe UI", system-ui, sans-serif';
     x.globalAlpha = 0.8;
-    x.fillText(r[2], bx + 34, by + 190);
+    x.fillText(t(r[2]), bx + 34, by + 190);
     x.globalAlpha = 1;
   });
   x.fillStyle = 'rgba(0,0,0,.25)';
@@ -499,7 +502,7 @@ async function summaryImage(slide, title, who) {
   x.font = '76px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
   x.fillText(slide.persona.emoji, 120, 1212);
   x.font = '800 56px "Segoe UI", system-ui, sans-serif';
-  x.fillText(slide.persona.title, 230, 1205);
+  x.fillText(t(slide.persona.title), 230, 1205);
   return new Promise((res) => c.toBlob(res, 'image/png'));
 }
 

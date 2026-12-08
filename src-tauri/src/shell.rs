@@ -50,7 +50,8 @@ mod imp {
         let exe_s = exe.display().to_string();
         for k in VERB_KEYS {
             let (key, _) = hkcu.create_subkey(k).map_err(|e| e.to_string())?;
-            key.set_value("", &"Nearby ile gönder").map_err(|e| e.to_string())?;
+            // Etiket yazıldığı andaki dille kalır; dil değişince lib.rs (set_language) yeniden yazar.
+            key.set_value("", &crate::i18n::l("Nearby ile gönder", "Send with Nearby")).map_err(|e| e.to_string())?;
             key.set_value("Icon", &format!("\"{exe_s}\",0")).map_err(|e| e.to_string())?;
             let (cmd, _) = key.create_subkey("command").map_err(|e| e.to_string())?;
             cmd.set_value("", &format!("\"{exe_s}\" --send \"%1\"")).map_err(|e| e.to_string())?;
@@ -98,10 +99,11 @@ mod imp {
         // Tek tırnak içindeki tek tırnaklar PowerShell'de ikilenerek kaçırılır.
         let q = |p: &Path| p.display().to_string().replace('\'', "''");
         let script = format!(
-            "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{}');$s.TargetPath='{}';$s.Arguments='--send';$s.IconLocation='{},0';$s.Description='Nearby ile gönder';$s.Save()",
+            "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{}');$s.TargetPath='{}';$s.Arguments='--send';$s.IconLocation='{},0';$s.Description='{}';$s.Save()",
             q(link),
             q(exe),
-            q(exe)
+            q(exe),
+            crate::i18n::l("Nearby ile gönder", "Send with Nearby")
         );
         let status = std::process::Command::new("powershell")
             .args(["-NoProfile", "-NonInteractive", "-Command", &script])

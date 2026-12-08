@@ -1,0 +1,49 @@
+{
+  "exact": {
+    "Siz:": "You:",
+    "Gönderilecek klasörler": "Folders to send",
+    "Gönderilecek dosyalar": "Files to send",
+    "İndirme klasörünü seçin": "Choose the download folder",
+    "Nearby güncelleme paketi": "Nearby update package",
+    "Nearby güncellemesi": "Nearby update",
+    "Sohbete gönderilecek dosyalar": "Files to send to the chat",
+    "Telefona gönderilecek dosyalar": "Files to send to the phone",
+    "Ortak klasöre eklenecek klasörler": "Folders to add to the shared folder",
+    "Ortak klasöre eklenecek dosyalar": "Files to add to the shared folder",
+    "9 Aralık 2026": "December 9, 2026",
+    "English": "English",
+    "Arayüz artık İngilizce de var. Ayarlar → Dil.": "Nearby now speaks English. Settings → Language.",
+    "Yeni 3B oda": "New 3D room",
+    "Oda kişi sayısına göre büyür; kanepe köşesi ve kitaplıkla.": "The room grows with the number of people, now with a sofa corner and bookshelves.",
+    "Telefon sayfası": "Phone page",
+    "Telefonun diline göre Türkçe ya da İngilizce açılır.": "Opens in English or Turkish, following the phone's language.",
+    "Dil / Language": "Language / Dil",
+    "Kendi resminizi seçin. Resim koymazsanız aşağıdaki çizimlerden seçtiğiniz görünür.": "Choose your own picture. Without one, the illustration you pick below is shown."
+  },
+  "patterns": [
+    [
+      "(.+?) için klasörler \\(açılınca gönderilecek\\)",
+      "Folders for $1 (sent when they come online)"
+    ],
+    [
+      "(.+?) için dosyalar \\(açılınca gönderilecek\\)",
+      "Files for $1 (sent when they come online)"
+    ],
+    [
+      "(.+?) cihazına gönderilecek klasörler",
+      "Folders to send to $1"
+    ],
+    [
+      "(.+?) cihazına gönderilecek dosyalar",
+      "Files to send to $1"
+    ],
+    [
+      "“(.+?)” klasörüne eklenecek klasörler",
+      "Folders to add to “$1”"
+    ],
+    [
+      "“(.+?)” klasörüne eklenecek dosyalar",
+      "Files to add to “$1”"
+    ]
+  ]
+}

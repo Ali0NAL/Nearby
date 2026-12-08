@@ -466,14 +466,14 @@ impl Node {
                         return Message::PollAck;
                     }
                     if poll.closed && !st.poll.closed && !st.hidden {
-                        notify = Some((format!("Oylama sonuçlandı · {owner_name}"), result_line(&poll)));
+                        notify = Some((format!("{} · {owner_name}", crate::i18n::l("Oylama sonuçlandı", "Poll closed")), result_line(&poll)));
                     }
                     st.poll = poll;
                     st.owner_name = owner_name;
                 }
                 None => {
                     if !poll.closed {
-                        notify = Some((format!("Yeni oylama · {owner_name}"), poll.question.clone()));
+                        notify = Some((format!("{} · {owner_name}", crate::i18n::l("Yeni oylama", "New poll")), poll.question.clone()));
                         is_new = true;
                     }
                     map.insert(poll.id.clone(), PollState { poll, owner_name, ..Default::default() });
@@ -526,15 +526,17 @@ impl Node {
 
 /// "Kazanan: Pizza (4 oy)" gibi kısa sonuç satırı.
 fn result_line(p: &Poll) -> String {
+    use crate::i18n::l;
     let total: u32 = p.counts.iter().sum();
     if total == 0 {
-        return format!("{} — oy kullanılmadı", p.question);
+        return format!("{} — {}", p.question, l("oy kullanılmadı", "no votes"));
     }
     let max = *p.counts.iter().max().unwrap_or(&0);
     let winners: Vec<&str> = p.options.iter().zip(&p.counts).filter(|(_, c)| **c == max).map(|(o, _)| o.as_str()).collect();
     if winners.len() == 1 {
-        format!("{} — Kazanan: {} ({max} oy)", p.question, winners[0])
+        let votes = if crate::i18n::is_en() { format!("{max} vote{}", if max == 1 { "" } else { "s" }) } else { format!("{max} oy") };
+        format!("{} — {}: {} ({votes})", p.question, l("Kazanan", "Winner"), winners[0])
     } else {
-        format!("{} — Berabere: {}", p.question, winners.join(", "))
+        format!("{} — {}: {}", p.question, l("Berabere", "Tie"), winners.join(", "))
     }
 }

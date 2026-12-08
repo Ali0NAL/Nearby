@@ -1,0 +1,525 @@
+{
+  "exact": {
+    "PIN yanlış": "Wrong PIN",
+    "Önce Ayarlar'dan bir PIN belirleyin": "Set a PIN in Settings first",
+    "Mevcut PIN yanlış": "Current PIN is wrong",
+    "PIN 4 rakamdan oluşmalı": "PIN must be 4 digits",
+    "Rastgele sayı üretilemedi": "Couldn't generate a random number",
+    "rastgele sayı üretilemedi": "couldn't generate a random number",
+    "Yalnızca JPEG, PNG veya WebP resim kullanılabilir": "Only JPEG, PNG or WebP images can be used",
+    "Profil resmi en fazla 96 KB olabilir": "Profile picture can be at most 96 KB",
+    "Resim okunamadı": "Couldn't read the image",
+    "yanıt yok": "no response",
+    "resim yok": "no image",
+    "resim çok büyük": "image too large",
+    "resim duyurulanla eşleşmiyor": "image doesn't match the announced one",
+    "geçersiz kimlik": "invalid ID",
+    "Uygulama kapandı": "The app was closed",
+    "3 gün içinde gönderilemedi": "Couldn't be sent within 3 days",
+    "Pano boş ya da gönderilebilecek bir şey içermiyor": "The clipboard is empty or has nothing that can be sent",
+    "Panodaki görüntü okunamadı": "Couldn't read the image on the clipboard",
+    "Geçersiz durum": "Invalid status",
+    "Bu grubun üyesi değilsiniz": "You're not a member of this group",
+    "Geçersiz tepki": "Invalid reaction",
+    "Mesaj bulunamadı": "Message not found",
+    "Bu mesaj sabitlenemez": "This message can't be pinned",
+    "Yalnızca kendi yazdığınız mesajlar değiştirilebilir": "Only your own messages can be edited",
+    "Mesaj silinmiş": "Message has been deleted",
+    "Mesaj yalnızca gönderildikten sonraki 24 saat içinde düzenlenebilir": "Messages can only be edited within 24 hours of sending",
+    "Mesaj boş olamaz; silmek için Sil'i kullanın": "Message can't be empty; use Delete to remove it",
+    "Grup için koltuk isteği olmaz": "Seat requests aren't available in groups",
+    "Geçersiz koltuk": "Invalid seat",
+    "Kişi çevrimdışı": "Person is offline",
+    "Bu cihazı engellediniz": "You've blocked this device",
+    "Az önce istediniz, biraz bekleyin": "You just asked; wait a moment",
+    "Geçersiz kişi": "Invalid person",
+    "İptal edildi": "Cancelled",
+    "Panoya görüntü gelmedi": "No image arrived on the clipboard",
+    "Ekran görüntüsü alınmadı": "No screenshot was taken",
+    "Bu özellik bu işletim sisteminde yok": "This feature isn't available on this operating system",
+    "Resim çok büyük": "Image is too large",
+    "Geçersiz resim": "Invalid image",
+    "Alıcı seçilmedi": "No recipient selected",
+    "İmza anahtarı okunamadı": "Couldn't read the signing key",
+    "Geçersiz tür": "Invalid type",
+    "Biraz daha ayrıntı yazın": "Please add a bit more detail",
+    "Kısa sürede çok fazla gönderdiniz, biraz sonra tekrar deneyin": "You've sent too many in a short time; try again a bit later",
+    "Bugünlük gönderim sınırına ulaştınız": "You've reached today's submission limit",
+    "Çok fazla kaydınız var; eskilerden bazılarını silin": "You have too many entries; delete some older ones",
+    "Kayıt bulunamadı": "Entry not found",
+    "Yalnızca kendi yazdıklarınızı silebilirsiniz": "You can only delete your own entries",
+    "Kayıt silinmiş": "Entry has been deleted",
+    "Kendi yazdığınıza oy veremezsiniz": "You can't vote on your own entry",
+    "Sürüm X.Y.Z biçiminde olmalı (ör. 1.15.0)": "Version must be in X.Y.Z format (e.g. 1.15.0)",
+    "Durumu yalnızca yayıncı değiştirebilir": "Only the publisher can change the status",
+    "Grup adı boş olamaz": "Group name can't be empty",
+    "Gruba en az bir kişi ekleyin": "Add at least one person to the group",
+    "Grubu oluşturdunuz": "You created the group",
+    "Grup oluşturulamadı": "Couldn't create the group",
+    "Grup bulunamadı": "Group not found",
+    "Grubu yalnızca oluşturan kişi düzenleyebilir": "Only the group's creator can edit it",
+    "Bu grup artık etkin değil": "This group is no longer active",
+    "Grubu herkes için sildiniz": "You deleted the group for everyone",
+    "Gruptan ayrıldınız": "You left the group",
+    "Mesaj boş": "Message is empty",
+    "Grupta başka üye yok": "There are no other members in the group",
+    "Yönetici": "Admin",
+    "Bir üye": "A member",
+    "Yönetici grubu sildi": "The admin deleted the group",
+    "Yönetici sizi gruptan çıkardı": "The admin removed you from the group",
+    "Bir üye gruptan ayrıldı": "A member left the group",
+    "Cihaz adı boş olamaz": "Device name can't be empty",
+    "Dosya artık yok": "The file no longer exists",
+    "Dosya ya da klasör artık yok": "The file or folder no longer exists",
+    "Bu bağlantı açılamıyor": "This link can't be opened",
+    "Otomatik kurulum şimdilik yalnızca Windows'ta destekleniyor": "Automatic installation is currently only supported on Windows",
+    "Resim verisi yok": "No image data",
+    "karşı tarafta paket yok": "the other side has no package",
+    "beklenmeyen yanıt": "unexpected response",
+    "paket yeni değil": "package isn't newer",
+    "bağlantı erken kapandı": "connection closed early",
+    "başlık uyuşmuyor": "header mismatch",
+    "Kurulacak güncelleme yok": "No update to install",
+    "Süren bir aktarım var; bitince güncellenecek": "A transfer is in progress; the update will install when it finishes",
+    "Aktarım bulunamadı": "Transfer not found",
+    "Bu aktarım duraklatılamaz": "This transfer can't be paused",
+    "Alıcının Nearby sürümü duraklatmayı desteklemiyor": "The recipient's Nearby version doesn't support pausing",
+    "TLS zaman aşımı": "TLS timed out",
+    "istemci sertifikası yok": "no client certificate",
+    "cihaz kimliği sertifikayla eşleşmiyor": "device ID doesn't match the certificate",
+    "beklenmeyen mesaj": "unexpected message",
+    "geçersiz teklif": "invalid offer",
+    "devam kaydı dosya listesiyle uyuşmuyor": "resume record doesn't match the file list",
+    "Gönderen iptal etti veya bağlantı koptu": "The sender cancelled or the connection was lost",
+    "Bağlantı koptu · gönderen yeniden denediğinde kaldığı yerden devam edecek": "Connection lost · will resume where it left off when the sender retries",
+    "Gönderen duraklattı · devam ettirdiğinde kaldığı yerden sürecek": "Paused by the sender · will continue where it left off when resumed",
+    "Gönderen iptal etti": "The sender cancelled",
+    "Bu mesaj bir dosya değil": "This message isn't a file",
+    "Birden fazla dosya": "Multiple files",
+    "Dosya henüz hazır değil": "The file isn't ready yet",
+    "Resim dosyası değil": "Not an image file",
+    "Resim önizleme için çok büyük": "Image is too large to preview",
+    "Bu cihaz çevrimdışı, mesaj gönderilemez": "This device is offline; the message can't be sent",
+    "Bağlantı koptu": "Connection lost",
+    "Karşı taraf yanıt vermedi": "The other side didn't respond",
+    "Karşı taraf mesajları kabul etmiyor": "The other side isn't accepting messages",
+    "Çok hızlı mesaj gönderiyorsunuz, biraz bekleyin": "You're sending messages too fast; wait a moment",
+    "Mesaj çok uzun": "Message too long",
+    "Mesaj reddedildi": "Message rejected",
+    "Beklenmeyen yanıt": "Unexpected response",
+    "Seçilen cihazlar artık çevrimiçi değil": "The selected devices are no longer online",
+    "Bu aktarım tekrar gönderilemez": "This transfer can't be resent",
+    "Bu aktarım zaten yeniden başlatılıyor": "This transfer is already restarting",
+    "Alıcının indirme klasörüne yazılamıyor": "Can't write to the recipient's download folder",
+    "Alıcı teklifi geçersiz buldu": "The recipient found the offer invalid",
+    "Alıcı iptal etti": "The recipient cancelled",
+    "Adres yok": "No address",
+    "Güvenli bağlantı kurulamadı (zaman aşımı)": "Couldn't establish a secure connection (timed out)",
+    "Alıcı bağlantıyı kapattı": "The recipient closed the connection",
+    "Alıcı yanıt vermedi": "The recipient didn't respond",
+    "Alıcı geçersiz devam noktası bildirdi": "The recipient reported an invalid resume point",
+    "Alıcı onaylamadan bağlantı kapandı": "The connection closed before the recipient confirmed",
+    "Alıcıdan onay gelmedi": "No confirmation from the recipient",
+    "Sertifika alınamadı": "Couldn't get the certificate",
+    "Yanıt gelmedi": "No response",
+    "Bu adres bu bilgisayarın kendisi": "This address is this computer",
+    "Bu adreste Nearby çalışmıyor": "Nearby isn't running at this address",
+    "yarım dosya kısaldı": "partial file got shorter",
+    "Uygulama kapandığı için yarıda kaldı": "Interrupted because the app was closed",
+    "Gönderilecek dosya bulunamadı (klasör boş olabilir)": "No files to send (the folder may be empty)",
+    "Cihaz eklenemedi": "Couldn't add the device",
+    "geçersiz blok uzunluğu": "invalid block length",
+    "sıkıştırılmış blok çözülemedi": "couldn't decompress block",
+    "blok dosya boyutunu aşıyor": "block exceeds file size",
+    "beklenmeyen veri": "unexpected data",
+    "beklenmeyen dosya sonu": "unexpected end of file",
+    "Disk yazıcısı durdu": "Disk writer stopped",
+    "Soru boş olamaz": "Question can't be empty",
+    "En az iki seçenek girin": "Enter at least two options",
+    "Oylamaya en az bir kişi ekleyin": "Add at least one person to the poll",
+    "Oylama bulunamadı": "Poll not found",
+    "Bu oylama kapandı": "This poll is closed",
+    "Bu oylamada oy kullanamazsınız": "You can't vote in this poll",
+    "Geçersiz seçenek": "Invalid option",
+    "Oylamayı yalnızca açan kişi bitirebilir": "Only the poll's creator can end it",
+    "Adsız cihaz": "Unnamed device",
+    "mesaj çok büyük": "message too large",
+    "mesaj yarım kaldı": "message incomplete",
+    "Ekran çok büyük": "Screen is too large",
+    "Ekran bulunamadı": "Screen not found",
+    "Paylaşılacak kişi seçilmedi": "No one selected to share with",
+    "Paylaşılacak kişi çevrimiçi değil": "No one to share with is online",
+    "Ekran paylaşımı bu sistemde (Linux) desteklenmiyor": "Screen sharing isn't supported on this system (Linux)",
+    "Ekran yakalanamadı": "Couldn't capture the screen",
+    "İzleyici yanıt vermiyor": "The viewer isn't responding",
+    "Bu paylaşım artık yok": "This screen share is no longer available",
+    "Paylaşan kişi çevrimdışı": "The person sharing is offline",
+    "Paylaşan yanıt vermedi": "The person sharing didn't respond",
+    "Paylaşan izin vermedi": "The person sharing didn't allow it",
+    "Geçersiz kare": "Invalid frame",
+    "Bu paylaşımda çizim yapılamıyor": "Drawing isn't available in this screen share",
+    "İzleme bitti": "Viewing has ended",
+    "Ad boş olamaz": "Name can't be empty",
+    "Ad / ya da \\ içeremez": "Name can't contain / or \\",
+    "Geçersiz ad": "Invalid name",
+    "Bu ad kullanılamaz": "This name can't be used",
+    "Geçersiz yol": "Invalid path",
+    "Klasör bulunamadı": "Folder not found",
+    "Bu klasörün kilidi açılmadı": "This folder hasn't been unlocked",
+    "Klasör adı boş olamaz": "Folder name can't be empty",
+    "Klasörü yalnızca oluşturan kişi düzenleyebilir": "Only the folder's creator can edit it",
+    "Bu klasör artık etkin değil": "This folder is no longer active",
+    "Şifreyi yalnızca klasörü oluşturan kişi değiştirebilir": "Only the folder's creator can change the password",
+    "Bu klasörü değiştiremezsiniz": "You can't modify this folder",
+    "Üst klasör bulunamadı": "Parent folder not found",
+    "Bu adda bir klasör ya da dosya zaten var": "A folder or file with this name already exists",
+    "Kök klasör buradan yeniden adlandırılamaz": "The root folder can't be renamed from here",
+    "Dosya ya da klasör bulunamadı": "File or folder not found",
+    "Kök klasör buradan silinemez": "The root folder can't be deleted from here",
+    "Dosya silinemedi (açık olabilir)": "Couldn't delete the file (it may be open)",
+    "Bu klasöre dosya ekleyemezsiniz": "You can't add files to this folder",
+    "Hedef klasör bulunamadı": "Destination folder not found",
+    "Klasörün sahibi şu an çevrimdışı; o çevrimiçi olunca tekrar deneyin": "The folder's owner is offline; try again when they're online",
+    "geçersiz kayıt": "invalid entry",
+    "beklenmeyen dosya": "unexpected file",
+    "Erişim reddedildi": "Access denied",
+    "Çok fazla hatalı deneme. 5 dakika sonra tekrar deneyin": "Too many failed attempts. Try again in 5 minutes",
+    "Bu klasöre erişiminiz yok": "You don't have access to this folder",
+    "Şifre yanlış": "Wrong password",
+    "Gönder menüsü kısayolu oluşturulamadı": "Couldn't create the Send To menu shortcut",
+    "Cihaz kimliği eşleşmiyor (parmak izi farklı)": "Device identity doesn't match (different fingerprint)",
+    "Geçersiz sürüm numarası": "Invalid version number",
+    "Geçersiz paket boyutu": "Invalid package size",
+    "Geçersiz özet": "Invalid hash",
+    "Geçersiz imza": "Invalid signature",
+    "Uygulamada güncelleme anahtarı yok": "The app has no update key",
+    "İmza doğrulanamadı: bu paket yetkili yayıncıdan gelmiyor": "Signature couldn't be verified: this package isn't from the authorized publisher",
+    "Bu bir Nearby güncelleme paketi değil": "This isn't a Nearby update package",
+    "Bozuk paket başlığı": "Corrupt package header",
+    "Bozuk paket": "Corrupt package",
+    "Paket boyutu uyuşmuyor (eksik veya fazla veri)": "Package size mismatch (missing or extra data)",
+    "Paket içeriği imzayla uyuşmuyor (dosya değiştirilmiş)": "Package contents don't match the signature (file was modified)",
+    "Çıkarılan kurulum dosyası doğrulanamadı": "The extracted installer couldn't be verified",
+    "Anahtar üretilemedi": "Couldn't generate a key",
+    "Anahtar okunamadı": "Couldn't read the key",
+    "Geçersiz gizli anahtar": "Invalid private key"
+  },
+  "patterns": [
+    [
+      "Bağlantı koptu · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "Connection lost · reconnecting ($1/$2)"
+    ],
+    [
+      "Alıcı bağlantıyı kapattı · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "The recipient closed the connection · reconnecting ($1/$2)"
+    ],
+    [
+      "Alıcı onaylamadan bağlantı kapandı · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "The connection closed before the recipient confirmed · reconnecting ($1/$2)"
+    ],
+    [
+      "Alıcıdan onay gelmedi · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "No confirmation from the recipient · reconnecting ($1/$2)"
+    ],
+    [
+      "Adres yok · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "No address · reconnecting ($1/$2)"
+    ],
+    [
+      "Güvenli bağlantı kurulamadı \\(zaman aşımı\\) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "Couldn't establish a secure connection (timed out) · reconnecting ($1/$2)"
+    ],
+    [
+      "Güvenli bağlantı kurulamadı: (.*?)Cihaz kimliği eşleşmiyor \\(parmak izi farklı\\)(.*?) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "Couldn't establish a secure connection: $1Device identity doesn't match (different fingerprint)$2 · reconnecting ($3/$4)"
+    ],
+    [
+      "Güvenli bağlantı kurulamadı: (.+?) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "Couldn't establish a secure connection: $1 · reconnecting ($2/$3)"
+    ],
+    [
+      "Bağlanılamadı \\((.+?)\\): (.+?) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "Couldn't connect ($1): $2 · reconnecting ($3/$4)"
+    ],
+    [
+      "Bağlantı zaman aşımına uğradı \\((.+?)\\) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "Connection timed out ($1) · reconnecting ($2/$3)"
+    ],
+    [
+      "Teklif gönderilemedi: (.+?) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "Couldn't send the offer: $1 · reconnecting ($2/$3)"
+    ],
+    [
+      "Alıcı: (.+?) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "Recipient: $1 · reconnecting ($2/$3)"
+    ],
+    [
+      "(.+?) · yeniden bağlanılıyor \\((\\d+)/(\\d+)\\)",
+      "$1 · reconnecting ($2/$3)"
+    ],
+    [
+      "Çok fazla yanlış deneme\\. (\\d+) sn sonra tekrar deneyin",
+      "Too many wrong attempts. Try again in $1 s"
+    ],
+    [
+      "1 kişiye 3 gün içinde ulaştırılamadı",
+      "Couldn't be delivered to 1 person within 3 days"
+    ],
+    [
+      "(\\d+) kişiye 3 gün içinde ulaştırılamadı",
+      "Couldn't be delivered to $1 people within 3 days"
+    ],
+    [
+      "Panoya erişilemedi: (.+?)",
+      "Couldn't access the clipboard: $1"
+    ],
+    [
+      "Geçici klasör oluşturulamadı: (.+?)",
+      "Couldn't create a temporary folder: $1"
+    ],
+    [
+      "Görüntü kaydedilemedi: (.+?)",
+      "Couldn't save the image: $1"
+    ],
+    [
+      "Sertifika oluşturulamadı: (.+?)",
+      "Couldn't create the certificate: $1"
+    ],
+    [
+      "Mesaj çok uzun \\(en fazla (\\d+) karakter\\)",
+      "Message too long (max $1 characters)"
+    ],
+    [
+      "Bir sohbette en fazla (\\d+) mesaj sabitlenebilir",
+      "You can pin at most $1 messages in a chat"
+    ],
+    [
+      "Ekran alıntısı aracı açılamadı: (.+?)",
+      "Couldn't open the snipping tool: $1"
+    ],
+    [
+      "Ekran görüntüsü aracı açılamadı: (.+?)",
+      "Couldn't open the screenshot tool: $1"
+    ],
+    [
+      "En fazla (\\d+) karakter yazılabilir",
+      "You can write at most $1 characters"
+    ],
+    [
+      "Bir grupta en fazla (\\d+) kişi olabilir",
+      "A group can have at most $1 people"
+    ],
+    [
+      "Grup adını “(.+?)” olarak değiştirdiniz",
+      "You renamed the group to “$1”"
+    ],
+    [
+      "Yönetici grup adını “(.+?)” olarak değiştirdi",
+      "The admin renamed the group to “$1”"
+    ],
+    [
+      "(.+?) grup adını “(.+?)” olarak değiştirdi",
+      "$1 renamed the group to “$2”"
+    ],
+    [
+      "Yönetici sizi “(.+?)” grubuna ekledi",
+      "The admin added you to “$1”"
+    ],
+    [
+      "(.+?) sizi “(.+?)” grubuna ekledi",
+      "$1 added you to “$2”"
+    ],
+    [
+      "(.+?) grubu sildi",
+      "$1 deleted the group"
+    ],
+    [
+      "(.+?) sizi gruptan çıkardı",
+      "$1 removed you from the group"
+    ],
+    [
+      "(.+) ve (.+?) gruba eklendi",
+      "$1 and $2 were added to the group"
+    ],
+    [
+      "(.+?) gruba eklendi",
+      "$1 was added to the group"
+    ],
+    [
+      "(.+) ve (.+?) gruptan çıkarıldı",
+      "$1 and $2 were removed from the group"
+    ],
+    [
+      "(.+?) gruptan çıkarıldı",
+      "$1 was removed from the group"
+    ],
+    [
+      "(.+) ve (.+?) gruptan ayrıldı",
+      "$1 and $2 left the group"
+    ],
+    [
+      "(.+?) gruptan ayrıldı",
+      "$1 left the group"
+    ],
+    [
+      "Klasör kullanılamıyor: (.+?)",
+      "Folder can't be used: $1"
+    ],
+    [
+      "Kurulum başlatılamadı: (.+?)",
+      "Couldn't start the installer: $1"
+    ],
+    [
+      "Bu paket \\((.+?)\\) kullandığınız sürümden \\((.+?)\\) eski",
+      "This package ($1) is older than your version ($2)"
+    ],
+    [
+      "Zaten daha yeni bir paket var \\((.+?)\\)",
+      "A newer package is already available ($1)"
+    ],
+    [
+      "Paket kopyalanamadı: (.+?)",
+      "Couldn't copy the package: $1"
+    ],
+    [
+      "Paket açılamadı: (.+?)",
+      "Couldn't open the package: $1"
+    ],
+    [
+      "Kurulum dosyası yazılamadı: (.+?)",
+      "Couldn't write the installer file: $1"
+    ],
+    [
+      "Geçersiz sürüm: (.+?)",
+      "Invalid version: $1"
+    ],
+    [
+      "TLS hatası: (.+?)",
+      "TLS error: $1"
+    ],
+    [
+      "geçersiz yol: (.+?)",
+      "invalid path: $1"
+    ],
+    [
+      "(\\d+) öğe",
+      "$1 items"
+    ],
+    [
+      "indirme klasörü oluşturulamadı: (.+?)",
+      "couldn't create the download folder: $1"
+    ],
+    [
+      "(.+?) şu an çevrimdışı",
+      "$1 is offline right now"
+    ],
+    [
+      "Bağlanılamadı \\((.+?)\\): (.+?)",
+      "Couldn't connect ($1): $2"
+    ],
+    [
+      "Bağlantı zaman aşımına uğradı \\((.+?)\\)",
+      "Connection timed out ($1)"
+    ],
+    [
+      "Güvenli bağlantı kurulamadı: (.*?)Cihaz kimliği eşleşmiyor \\(parmak izi farklı\\)(.*?)",
+      "Couldn't establish a secure connection: $1Device identity doesn't match (different fingerprint)$2"
+    ],
+    [
+      "Güvenli bağlantı kurulamadı: (.+?)",
+      "Couldn't establish a secure connection: $1"
+    ],
+    [
+      "Teklif gönderilemedi: (.+?)",
+      "Couldn't send the offer: $1"
+    ],
+    [
+      "Alıcı: (.+?)",
+      "Recipient: $1"
+    ],
+    [
+      "Adres çözümlenemedi: (.+?)",
+      "Couldn't resolve address: $1"
+    ],
+    [
+      "(.+?) gönderim sırasında değişti",
+      "$1 changed while being sent"
+    ],
+    [
+      "(.+?) bozuk geldi \\(doğrulama başarısız\\)",
+      "$1 arrived corrupted (verification failed)"
+    ],
+    [
+      "Diske yazılamadı \\((.+?)\\): (.+?)",
+      "Couldn't write to disk ($1): $2"
+    ],
+    [
+      "Diske yazılamadı: (.+?)",
+      "Couldn't write to disk: $1"
+    ],
+    [
+      "Dosya oluşturulamadı \\((.+?)\\): (.+?)",
+      "Couldn't create the file ($1): $2"
+    ],
+    [
+      "Klasör oluşturulamadı: (.+?)",
+      "Couldn't create the folder: $1"
+    ],
+    [
+      "En fazla (\\d+) seçenek olabilir",
+      "At most $1 options allowed"
+    ],
+    [
+      "Bir oylamada en fazla (\\d+) kişi olabilir",
+      "A poll can have at most $1 people"
+    ],
+    [
+      "Ekran bulunamadı: (.+?)",
+      "Screen not found: $1"
+    ],
+    [
+      "Bir klasörde en fazla (\\d+) kişi olabilir",
+      "A folder can have at most $1 people"
+    ],
+    [
+      "Şifre en az (\\d+) karakter olmalı",
+      "Password must be at least $1 characters"
+    ],
+    [
+      "Klasör listeden kaldırıldı ama dosyalar silinemedi: (.+?)",
+      "The folder was removed from the list, but its files couldn't be deleted: $1"
+    ],
+    [
+      "Yeniden adlandırılamadı \\(dosya açık olabilir\\): (.+?)",
+      "Couldn't rename (the file may be open): $1"
+    ],
+    [
+      "Klasör silinemedi \\(içinde açık dosya olabilir\\): (.+?)",
+      "Couldn't delete the folder (a file in it may be open): $1"
+    ],
+    [
+      "(.+?): mevcut dosya yedeklenemediği için üzerine yazılmadı",
+      "$1: not overwritten because the existing file couldn't be backed up"
+    ],
+    [
+      "(.+?): aynı adda klasör var ya da mevcut dosya yedeklenemedi",
+      "$1: a folder with the same name exists or the existing file couldn't be backed up"
+    ],
+    [
+      "dosya yerleştirilemedi: (.+?)",
+      "couldn't place the file: $1"
+    ],
+    [
+      "(.+?) kopyalanamadı: (.+?)",
+      "Couldn't copy $1: $2"
+    ],
+    [
+      "(.+?) açılamadı: (.+?)",
+      "Couldn't open $1: $2"
+    ],
+    [
+      "(.+?) okunamadı: (.+?)",
+      "Couldn't read $1: $2"
+    ]
+  ]
+}

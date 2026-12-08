@@ -1634,7 +1634,8 @@ impl Node {
         }
         // Güvenilir cihazdan sormadan kabul edildiyse kullanıcının haberi olsun.
         if trusted && prior.is_none() && !image {
-            self.notify(&format!("{} dosya gönderiyor", device.name), &summary, Some(&id));
+            let title = if crate::i18n::is_en() { format!("{} is sending files", device.name) } else { format!("{} dosya gönderiyor", device.name) };
+            self.notify(&title, &summary, Some(&id));
         }
 
         // ── Veri akışı: ağ bu görevde okunur, disk yazımı ayrı iş parçacıklarında yapılır ──
@@ -1725,7 +1726,7 @@ impl Node {
                 let _ = write_msg(&mut wr, &Message::Done).await;
                 let _ = wr.shutdown().await;
                 self.finish_transfer(&id, Status::Done, None);
-                self.notify(&format!("Dosya alındı · {}", device.name), &summary, Some(&id));
+                self.notify(&format!("{} · {}", crate::i18n::l("Dosya alındı", "File received"), device.name), &summary, Some(&id));
             }
             Err(RecvError::Cancelled) => {
                 let _ = write_msg(&mut wr, &Message::Cancel).await;
@@ -1742,7 +1743,11 @@ impl Node {
             Err(RecvError::Failed(e)) => {
                 // Yeni gönderenler nedeni gösterir ve yeniden dener; eskiler "bağlantı koptu" der.
                 let _ = write_msg(&mut wr, &Message::Decline { reason: e.clone() }).await;
-                self.notify(&format!("Aktarım tamamlanamadı · {}", device.name), &format!("{title}: {e}"), Some(&id));
+                self.notify(
+                    &format!("{} · {}", crate::i18n::l("Aktarım tamamlanamadı", "Transfer failed"), device.name),
+                    &format!("{title}: {e}"),
+                    Some(&id),
+                );
                 self.finish_transfer(&id, Status::Failed, Some(e));
             }
         }
@@ -2521,7 +2526,12 @@ impl Node {
                 // Karşı taraf elle onayladıysa (anında kabul = güvenilir cihaz) gönderene haber ver.
                 if !retrying && asked.elapsed() > Duration::from_secs(2) {
                     let title = self.transfers.lock().unwrap().get(id).map(|t| t.title.clone()).unwrap_or_default();
-                    self.notify(&format!("{} kabul etti", peer.name), &format!("{title} gönderiliyor"), Some(id));
+                    let (n_title, n_body) = if crate::i18n::is_en() {
+                        (format!("{} accepted", peer.name), format!("Sending {title}"))
+                    } else {
+                        (format!("{} kabul etti", peer.name), format!("{title} gönderiliyor"))
+                    };
+                    self.notify(&n_title, &n_body, Some(id));
                     self.emit("accepted", json!({ "transferId": id, "peerName": peer.name, "title": title }));
                 }
                 (features, offsets)
@@ -4475,7 +4485,7 @@ mod tests {
         let all = [&alice, &bob, &mallory];
 
         assert!(alice.share_create("Gizli", &[bob.identity.fingerprint.clone()], Some("123".into())).is_err(), "kısa şifre");
-        let s = alice.share_create("Gizli", &[bob.identity.fingerprint.clone()], Some("ofis-2026".into())).unwrap();
+        let s = alice.share_create("Gizli", &[bob.identity.fingerprint.clone()], Some("gizli-2026".into())).unwrap();
         write_old(&share_dir(&alice, &s.id).join("maaslar.xlsx"), b"cok gizli");
         share_ticks(&all, || bob.share_list().len() == 1).await;
 
@@ -4494,7 +4504,7 @@ mod tests {
 
         // Yanlış şifre reddedilir; doğru şifre açar ve dosyalar gelir.
         assert_eq!(bob.share_unlock(&s.id, "yanlis").await.unwrap_err(), "Şifre yanlış");
-        bob.share_unlock(&s.id, "ofis-2026").await.unwrap();
+        bob.share_unlock(&s.id, "gizli-2026").await.unwrap();
         share_ticks(&all, || share_dir(&bob, &s.id).join("maaslar.xlsx").exists()).await;
         assert!(bob.share_list()[0].can_access);
 
@@ -4509,7 +4519,7 @@ mod tests {
             let _ = alice.accept_share_unlock(&mallory.identity.fingerprint, &s.id, "tahmin");
         }
         assert!(matches!(
-            alice.accept_share_unlock(&mallory.identity.fingerprint, &s.id, "ofis-2026"),
+            alice.accept_share_unlock(&mallory.identity.fingerprint, &s.id, "gizli-2026"),
             Message::ShareUnlockResult { ok: false, .. }
         ));
 

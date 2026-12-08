@@ -378,7 +378,7 @@ impl Node {
                 respond(&mut s, "200 OK", "application/json", b"{\"ok\":true}").await;
                 let preview: String = text.chars().take(80).collect();
                 self.emit("phone", json!({ "kind": "text", "text": text }));
-                self.notify_to("Telefondan metin geldi", &preview, json!({ "view": "phone" }));
+                self.notify_to(crate::i18n::l("Telefondan metin geldi", "Text received from phone"),&preview, json!({ "view": "phone" }));
             }
             ("PUT" | "POST", "/up") => {
                 let name = safe_file_name(req.query.get("name").map(String::as_str).unwrap_or("dosya"));
@@ -446,7 +446,7 @@ impl Node {
                     "phone",
                     json!({ "kind": "received", "name": target.file_name().map(|n| n.to_string_lossy().into_owned()), "size": req.content_length, "path": target.to_string_lossy() }),
                 );
-                self.notify_to("Telefondan dosya geldi", &name, json!({ "view": "phone" }));
+                self.notify_to(crate::i18n::l("Telefondan dosya geldi", "File received from phone"),&name, json!({ "view": "phone" }));
             }
             _ => respond(&mut s, "404 Not Found", "text/plain; charset=utf-8", b"Bulunamadi").await,
         }
@@ -510,27 +510,37 @@ a.dl svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;str
 </style></head><body>
 <header>
 <div class="logo" aria-hidden="true"><svg viewBox="8 8 48 48"><g fill="none" stroke-linecap="round" stroke-width="4.5"><path class="lg-w2" d="M26.5 17.3A17 17 0 0 1 26.5 46.7M37.5 17.3A17 17 0 0 0 37.5 46.7" stroke="#a49bf5"/><path class="lg-w1" d="M23 23.3A10 10 0 0 1 23 40.7M41 23.3A10 10 0 0 0 41 40.7" stroke="#5b4fd1"/></g><circle class="lg-dl" cx="16" cy="32" r="5.5" fill="#5b4fd1"/><circle class="lg-dr" cx="48" cy="32" r="5.5" fill="#5b4fd1"/></svg></div>
-<div style="min-width:0"><h1>{{NAME}}</h1><small>Nearby · aynı Wi-Fi ağı</small></div>
+<div style="min-width:0"><h1>{{NAME}}</h1><small data-en="Nearby · same Wi-Fi network">Nearby · aynı Wi-Fi ağı</small></div>
 </header>
 <main>
-<section class="card"><h2>Yazı / bağlantı gönder</h2>
-<textarea id="txt" rows="3" placeholder="Bağlantı ya da yazı yapıştırın (ör. toplantı linki)"></textarea>
+<section class="card"><h2 data-en="Send text / link">Yazı / bağlantı gönder</h2>
+<textarea id="txt" rows="3" placeholder="Bağlantı ya da yazı yapıştırın (ör. bir bağlantı)" data-en-ph="Paste a link or some text"></textarea>
 <button id="txtgo" class="txtbtn" disabled>Bilgisayara gönder</button>
-<div class="txtnote">Gönderilen yazı bilgisayarda <b>panoya kopyalanır</b>; orada Ctrl+V ile yapıştırabilirsiniz.</div>
+<div class="txtnote"><span data-en="The text is ">Gönderilen yazı bilgisayarda </span><b data-en="copied to the clipboard">panoya kopyalanır</b><span data-en=" on the computer; paste it there with Ctrl+V.">; orada Ctrl+V ile yapıştırabilirsiniz.</span></div>
 </section>
-<section class="card"><h2>Dosya gönder</h2>
+<section class="card"><h2 data-en="Send files">Dosya gönder</h2>
 <label class="pick" id="pick">
 <svg viewBox="0 0 24 24"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
-<span>Fotoğraf, video ya da dosya seç</span>
-<span class="sub">Birden fazla seçebilirsiniz · uygulama gerekmez</span>
+<span data-en="Choose photos, videos or files">Fotoğraf, video ya da dosya seç</span>
+<span class="sub" data-en="You can pick several · no app needed">Birden fazla seçebilirsiniz · uygulama gerekmez</span>
 <input id="f" type="file" multiple></label>
 <div id="up"></div></section>
-<section class="card"><h2>Bilgisayardan al</h2><div id="list"><div class="empty">Bilgisayarda "Telefona gönder" ile dosya seçilince burada görünür.</div></div></section>
-<div class="note"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><span>Bağlantı yalnızca yerel ağda kalır, internete çıkmaz. Pencere kapanınca bu adres geçersiz olur.</span></div>
+<section class="card"><h2 data-en="Get from computer">Bilgisayardan al</h2><div id="list"><div class="empty"></div></div></section>
+<div class="note"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><span data-en="The connection stays on your local network and never reaches the internet. This address stops working when the window is closed.">Bağlantı yalnızca yerel ağda kalır, internete çıkmaz. Pencere kapanınca bu adres geçersiz olur.</span></div>
 </main>
 <script>
+// Dil: telefon tarayıcısının dili "tr" ile başlıyorsa Türkçe, değilse İngilizce.
+const EN=!/^tr\b/i.test(navigator.language||'');
+const T=(tr,en)=>EN?en:tr;
+if(EN){document.documentElement.lang='en';
+document.querySelectorAll('[data-en]').forEach(e=>{e.textContent=e.dataset.en});
+document.querySelectorAll('[data-en-ph]').forEach(e=>{e.placeholder=e.dataset.enPh})}
+const SEND_TXT=T('Bilgisayara gönder','Send to computer');
+const EMPTY=T('Bilgisayarda "Telefona gönder" ile dosya seçilince burada görünür.','Files you pick on the computer with "Send to phone" will appear here.');
 const base=location.pathname.replace(/\/$/,'');
 const $=s=>document.querySelector(s);
+$('#txtgo').textContent=SEND_TXT;
+$('#list .empty').textContent=EMPTY;
 const fmt=n=>{const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<3){n/=1024;i++}return (i?n.toFixed(1):n)+' '+u[i]};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UP='<svg viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>';
@@ -541,22 +551,22 @@ row.innerHTML='<div class="ic">'+UP+'</div><div class="mid"><div class="n"></div
 row.querySelector('.n').textContent=file.name;row.querySelector('.sz').textContent=fmt(file.size);$('#up').prepend(row);
 queue=queue.then(()=>new Promise(done=>{const x=new XMLHttpRequest();x.open('PUT',base+'/up?name='+encodeURIComponent(file.name));
 x.upload.onprogress=p=>{if(p.lengthComputable)row.querySelector('i').style.width=(p.loaded/p.total*100)+'%'};
-x.onload=()=>{row.querySelector('.bar').style.display='none';row.querySelector('.sz').innerHTML=x.status==200?'<span class="ok">✓ Gönderildi</span>':'<span class="bad">Hata</span>';done()};
-x.onerror=()=>{row.querySelector('.bar').style.display='none';row.querySelector('.sz').innerHTML='<span class="bad">Bağlantı koptu</span>';done()};x.send(file)}))}
+x.onload=()=>{row.querySelector('.bar').style.display='none';row.querySelector('.sz').innerHTML=x.status==200?'<span class="ok">✓ '+T('Gönderildi','Sent')+'</span>':'<span class="bad">'+T('Hata','Error')+'</span>';done()};
+x.onerror=()=>{row.querySelector('.bar').style.display='none';row.querySelector('.sz').innerHTML='<span class="bad">'+T('Bağlantı koptu','Connection lost')+'</span>';done()};x.send(file)}))}
 $('#f').onchange=e=>{for(const file of e.target.files)send(file);e.target.value=''};
 const txt=$('#txt'),txtgo=$('#txtgo');
-txt.addEventListener('input',()=>{txtgo.disabled=!txt.value.trim();txtgo.classList.remove('sent');txtgo.textContent='Bilgisayara gönder'});
-txtgo.onclick=async()=>{const v=txt.value.trim();if(!v)return;txtgo.disabled=true;txtgo.textContent='Gönderiliyor…';
+txt.addEventListener('input',()=>{txtgo.disabled=!txt.value.trim();txtgo.classList.remove('sent');txtgo.textContent=SEND_TXT});
+txtgo.onclick=async()=>{const v=txt.value.trim();if(!v)return;txtgo.disabled=true;txtgo.textContent=T('Gönderiliyor…','Sending…');
 try{const r=await fetch(base+'/text',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:v});
-if(r.ok){txtgo.textContent='✓ Gönderildi · panoya kopyalandı';txtgo.classList.add('sent');txt.value=''}
-else{txtgo.textContent='Hata, tekrar deneyin';txtgo.disabled=false}}
-catch(e){txtgo.textContent='Bağlantı koptu';txtgo.disabled=false}};
+if(r.ok){txtgo.textContent=T('✓ Gönderildi · panoya kopyalandı','✓ Sent · copied to clipboard');txtgo.classList.add('sent');txt.value=''}
+else{txtgo.textContent=T('Hata, tekrar deneyin','Error, please try again');txtgo.disabled=false}}
+catch(e){txtgo.textContent=T('Bağlantı koptu','Connection lost');txtgo.disabled=false}};
 const pick=$('#pick');
 ['dragenter','dragover'].forEach(ev=>pick.addEventListener(ev,e=>{e.preventDefault();pick.classList.add('drag')}));
 ['dragleave','drop'].forEach(ev=>pick.addEventListener(ev,e=>{e.preventDefault();pick.classList.remove('drag')}));
 pick.addEventListener('drop',e=>{for(const file of e.dataTransfer.files)send(file)});
 let sig='';async function poll(){try{const r=await fetch(base+'/list',{cache:'no-store'});if(r.ok){const l=await r.json();const s=JSON.stringify(l);
-if(s!==sig){sig=s;$('#list').innerHTML=l.length?l.map(f=>'<div class="row"><div class="ic">'+DL+'</div><div class="mid"><div class="n">'+esc(f.name)+'</div><div class="sz">'+fmt(f.size)+'</div></div><a class="dl" href="'+base+'/f/'+f.i+'" download>'+DL+'İndir</a></div>').join(''):'<div class="empty">Bilgisayarda "Telefona gönder" ile dosya seçilince burada görünür.</div>'}}}catch(e){}setTimeout(poll,2500)}
+if(s!==sig){sig=s;$('#list').innerHTML=l.length?l.map(f=>'<div class="row"><div class="ic">'+DL+'</div><div class="mid"><div class="n">'+esc(f.name)+'</div><div class="sz">'+fmt(f.size)+'</div></div><a class="dl" href="'+base+'/f/'+f.i+'" download>'+DL+T('İndir','Download')+'</a></div>').join(''):'<div class="empty">'+esc(EMPTY)+'</div>'}}}catch(e){}setTimeout(poll,2500)}
 poll();
 </script></body></html>"##;
 

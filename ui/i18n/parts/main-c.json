@@ -1,0 +1,461 @@
+{
+  "exact": {
+    "Panoya kopyalandı": "Copied to clipboard",
+    "Panoya kopyalanamadı": "Couldn't copy to clipboard",
+    "Önce kime gönderileceğini seçin": "Choose a recipient first",
+    "Ekran görüntüsü gönderiliyor →": "Sending screenshot →",
+    "çevrimiçi": "online",
+    "🟢 Müsait": "🟢 Available",
+    "⏳ Meşgul": "⏳ Busy",
+    "🎧 Odakta": "🎧 Focus",
+    "☕ Dışarıda": "☕ Away",
+    "📸 Ekran görüntüsü al, çiz, gönder": "📸 Take a screenshot, draw, send",
+    "📱 Telefon bağla (QR)": "📱 Connect a phone (QR)",
+    "Telefondan bilgisayara, bilgisayardan telefona": "Phone to computer, computer to phone",
+    "🧊 3B görünümü aç": "🧊 Open 3D view",
+    "Ağdaki herkes tek bir 3B odada": "Everyone on the network in one 3D room",
+    "Kime gönderilsin? İsim yazın…": "Send to whom? Type a name…",
+    "panodakini gönder ·": "send clipboard ·",
+    "sohbeti aç ·": "open chat ·",
+    "kapat": "close",
+    "Kimse bulunamadı": "No one found",
+    "📱 Telefonla dosya alışverişi": "📱 Share files with your phone",
+    "QR kod": "QR code",
+    "Telefon bu bilgisayarla": "Make sure the phone is on the",
+    "aynı Wi-Fi": "same Wi-Fi",
+    "'a bağlı olsun.": "as this computer.",
+    "Telefonun kamerasıyla QR kodu okutun.": "Scan the QR code with the phone's camera.",
+    "Açılan sayfadan fotoğraf, video ya da dosya seçin. Uygulama kurmaya gerek yok.": "Pick photos, videos or files on the page that opens. No app to install.",
+    "Adresi kopyala": "Copy address",
+    "Telefon bekleniyor…": "Waiting for phone…",
+    "Telefondan gelenler": "From phone",
+    "Telefona gönder": "Send to phone",
+    "Dosya seç": "Choose files",
+    "Bağlantı yerel ağda kalır, internete çıkmaz. Pencere kapanınca adres geçersiz olur.": "The connection stays on your local network and never goes over the internet. The address stops working when this window closes.",
+    "Kapat": "Close",
+    "Adres kopyalandı": "Address copied",
+    "Telefona gönderilecek dosyalar": "Files to send to the phone",
+    "Dosyalar telefonda \"Bilgisayardan al\" bölümünde görünüyor": "The files now appear on the phone under \"Bilgisayardan al\" (Get from computer)",
+    "Panoya kopyala": "Copy to clipboard",
+    "Klasörde göster": "Show in folder",
+    "Henüz bir şey gelmedi. Telefondan gönderilen yazılar panoya kopyalanır, dosyalar İndirilenler\\Nearby\\Telefon klasörüne kaydedilir.": "Nothing yet. Text sent from the phone is copied to the clipboard; files are saved to Downloads\\Nearby\\Telefon.",
+    "Listeden çıkar": "Remove from list",
+    "Telefona göndermek istediğiniz dosyaları seçin; telefonda \"İndir\" ile alınır.": "Choose files to send to the phone; tap \"İndir\" (Download) on the phone to get them.",
+    "Göster": "Show",
+    "📱 Telefondan metin geldi · panoya kopyalandı": "📱 Text received from phone · copied to clipboard",
+    "Kopyala": "Copy",
+    "✓ Telefon bağlandı": "✓ Phone connected",
+    "Bağlantı süresi doldu, pencereyi kapatıp yeniden açın": "The connection expired. Close this window and open it again",
+    "Paylaşıma kişi ekle": "Add people to the share",
+    "Ekranınızı paylaşın": "Share your screen",
+    "Seçtiğiniz kişilere \"İzle\" daveti gider. Birden fazla kişi aynı anda izleyebilir; ekran yalnızca izleyen varken yakalanır ve şifreli gider.": "The people you choose get a \"Watch\" invite. Several people can watch at once; your screen is only captured while someone is watching, and it's sent encrypted.",
+    "Çevrimiçi kişiler": "Online people",
+    "Tümünü seç": "Select all",
+    "Seçimi kaldır": "Clear selection",
+    "Paylaşımı durdur": "Stop sharing",
+    "Vazgeç": "Cancel",
+    "Davet et": "Invite",
+    "Paylaşımı başlat": "Start sharing",
+    "Şu an çevrimiçi kimse yok. Ekran paylaşımı için izleyecek kişinin Nearby'ı açık olmalı.": "No one is online right now. To watch your screen, the other person needs to have Nearby open.",
+    "1 kişiye davet gitti; \"İzle\" deyince ekranınızı görürler": "Invite sent to 1 person; they'll see your screen once they click \"Watch\"",
+    "İzle": "Watch",
+    "Paylaşan ekran paylaşımını bitirdi": "Screen sharing ended",
+    "Bu paylaşım artık yok": "This share is no longer available",
+    "Bağlanılıyor…": "Connecting…",
+    "Sığdır": "Fit",
+    "Gerçek boyut": "Actual size",
+    "Siz": "You",
+    "Biri": "Someone",
+    "Koltuğumu seç": "Choose my seat",
+    "→ grup": "→ group",
+    "Mesaj": "Message",
+    "Koltuktan kalktınız": "You left your seat",
+    "Koltuk isteği": "Seat request",
+    "Koltuğu bırak": "Give up seat",
+    "3B görünüm açılamadı": "Couldn't open 3D view",
+    "Bu bilgisayarın ekran kartı sürücüsü WebGL'i desteklemiyor olabilir.": "This computer's graphics driver may not support WebGL.",
+    "Odada nerede oturduğunuzu seçin, herkes sizi orada görsün": "Choose where you sit in the room so everyone sees you there",
+    "Koltuk seç": "Choose seat",
+    "Bırak →": "Drop →",
+    "Bırak → sohbet": "Drop → chat",
+    "Ağda henüz cihaz yok": "No devices on the network yet",
+    "Bir cihazın üzerine bırakın ya da boş alana bırakıp birden fazla kişi seçin": "Drop on a device, or drop on an empty area to choose several people",
+    "Listeye eklemek için bırakın": "Drop to add to the list",
+    "Buraya dosya gönderilemiyor (kişi çevrimdışı ya da klasör kullanılamıyor)": "Can't send files here (the person is offline or the folder is unavailable)",
+    "Ağda gönderilecek cihaz yok": "No devices on the network to send to",
+    "Fikir / istek": "Idea / request",
+    "💡 Fikir / istek": "💡 Idea / request",
+    "💡 Fikir": "💡 Idea",
+    "🐞 Hata": "🐞 Bug",
+    "Fikir": "Idea",
+    "Hata": "Bug",
+    "Ör. Sohbette mesajları sabitleyebilmek istiyorum, çünkü…": "E.g. I'd like to pin messages in chats, because…",
+    "Ne yaptınız, ne oldu, ne olmasını beklerdiniz? Ör. Klasör gönderirken %90'da takılıyor…": "What did you do, what happened, and what did you expect? E.g. Sending a folder gets stuck at 90%…",
+    "Planlandı": "Planned",
+    "Yapılıyor": "In progress",
+    "Yapıldı": "Done",
+    "Yapılmayacak": "Won't do",
+    "🗓️ Planlandı": "🗓️ Planned",
+    "🔨 Yapılıyor": "🔨 In progress",
+    "✅ Yapıldı": "✅ Done",
+    "🚫 Yapılmayacak": "🚫 Won't do",
+    "az önce": "just now",
+    "Gör": "View",
+    "Yayıncı:": "Publisher:",
+    "Durum yok": "No status",
+    "Yapıldıysa hangi sürümde geldi": "If done, the version it shipped in",
+    "Kendi yazdığınıza oy veremezsiniz": "You can't vote on your own post",
+    "Oyunuzu geri alın": "Take back your vote",
+    "Ben de istiyorum (+1)": "I want this too (+1)",
+    "Kaydınızı alan bilgisayar sayısı": "Number of computers that received your post",
+    "Herkesten sil": "Delete for everyone",
+    "Tümü": "All",
+    "💡 Fikirler": "💡 Ideas",
+    "🐞 Hatalar": "🐞 Bugs",
+    "✅ Yapılanlar": "✅ Done",
+    "Benimkiler": "Mine",
+    "Bu filtrede kayıt yok": "Nothing matches this filter",
+    "Henüz kimse yazmadı": "No posts yet",
+    "Başka bir filtre seçin.": "Try another filter.",
+    "İlk fikri siz yazın; ağdaki herkes görecek.": "Be the first to share an idea; everyone on the network will see it.",
+    "Geliştirme kutusu": "Ideas box",
+    "Bir sonraki sürümde ne olsun, ne düzelsin? Yazın, herkes görsün.": "What should the next version add or fix? Write it here for everyone to see.",
+    "Herkese açıktır.": "It's public.",
+    "Yazdıklarınız ağdaki": "What you write is shown to",
+    "tüm Nearby kullanıcılarına adınızla birlikte": "all Nearby users on the network, along with your name",
+    "görünür.\n        Şifre, kişisel bilgi ya da gizli iş bilgisi yazmayın.": ". Don't include passwords, personal details or confidential work information.",
+    "Sürüm ve sistem bilgisini ekle": "Include version and system info",
+    "Yazdıklarımı herkesin göreceğini anladım": "I understand everyone will see what I write",
+    "Herkese gönder": "Send to everyone",
+    "Sıralama": "Sort",
+    "En yeni": "Newest",
+    "👍 En çok istenen": "👍 Most wanted",
+    "Kayıt herkesten silinsin mi?": "Delete this post for everyone?",
+    "Kayıt ağdaki tüm bilgisayarlardan kalkar.": "It'll be removed from every computer on the network.",
+    "Biraz daha ayrıntı yazın": "Add a bit more detail",
+    "Göndermeden önce herkesin göreceğini onaylayın": "Before sending, confirm you understand everyone will see this",
+    "Gönderildi · ağdaki herkes görecek": "Sent · everyone on the network will see it",
+    "Yeni": "New",
+    "İyileştirme": "Improvement",
+    "Düzeltme": "Fix",
+    "yeni": "new",
+    "iyileştirme": "improved",
+    "düzeltme": "fixed",
+    "8 Aralık 2026": "December 8, 2026",
+    "Hoş geldiniz": "Welcome",
+    "Aynı ağdaki bilgisayarlar arasında şifreli, sunucusuz paylaşım.": "Encrypted, serverless sharing between computers on the same network.",
+    "Mesaj ve dosya": "Messages and files",
+    "Kapalı kişiye bile yaz ya da dosya bırak; açınca ulaşır.": "Message or drop files even when someone's offline; it arrives when they're back.",
+    "Ekran paylaşımı": "Screen sharing",
+    "Ekranını birden fazla kişi izler, üstüne çizer.": "Several people can watch your screen and draw on it.",
+    "Telefon": "Phone",
+    "QR kodla telefondan dosya ve yazı gönder.": "Send files and text from your phone with a QR code.",
+    "Kenar bırakma alanı": "Edge drop zone",
+    "Dosyayı ekran kenarına sürükle, kişiye bırak.": "Drag a file to the screen edge and drop it on a person.",
+    "3B görünüm": "3D view",
+    "Herkes tek bir 3B odada; kim kime ne gönderiyor gör.": "Everyone in one 3D room; see who's sending what to whom.",
+    "Özetim": "My recap",
+    "Yılın ve haftanın hikâyesi.": "The story of your year and your week.",
+    "📍 Nerede?": "📍 Where?",
+    "Neler yeni?": "What's new?",
+    "💬 Sizden gelenler": "💬 From you",
+    "· geliştirme kutusundaki 1 istek bu sürümde yapıldı": "· 1 request from the Ideas box made it into this version",
+    "📍 Ekranda göster": "📍 Show me",
+    "Harika": "Great",
+    "Geç": "Skip",
+    "Geri": "Back",
+    "Sonraki": "Next",
+    "Tamam": "OK",
+    "Yenilikler": "What's new"
+  },
+  "patterns": [
+    [
+      "Ekran görüntüsü gönderiliyor → (.+)",
+      "Sending screenshot → $1"
+    ],
+    [
+      "(.+?) kişilik grup",
+      "Group of $1"
+    ],
+    [
+      "📱 Telefondan geldi: (.+)",
+      "📱 Received from phone: $1"
+    ],
+    [
+      "📱 Telefona indirildi: (.+)",
+      "📱 Downloaded to phone: $1"
+    ],
+    [
+      "Davet et \\((.+?) kişi\\)",
+      "Invite ($1)"
+    ],
+    [
+      "Paylaşımı başlat \\((.+?) kişi\\)",
+      "Start sharing ($1)"
+    ],
+    [
+      "(.+?) kişiye davet gitti; \"İzle\" deyince ekranınızı görürler",
+      "Invites sent to $1 people; they'll see your screen once they click \"Watch\""
+    ],
+    [
+      "Ekranınız paylaşılıyor · İzleyen: (.+)",
+      "Sharing your screen · Watching: $1"
+    ],
+    [
+      "Ekranınız paylaşılıyor · (.+?) kişi davet edildi, izlemeleri bekleniyor",
+      "Sharing your screen · $1 invited, waiting for them to watch"
+    ],
+    [
+      "🖥️ (.+?) ekranını paylaşıyor",
+      "🖥️ $1 is sharing their screen"
+    ],
+    [
+      "(.+?) ekran paylaşımını bitirdi",
+      "$1 stopped sharing their screen"
+    ],
+    [
+      "(.+?) ekranı",
+      "$1's screen"
+    ],
+    [
+      "Renk (\\d+)",
+      "Color $1"
+    ],
+    [
+      "(.+?) kişi çevrimiçi · odada yer yok: (.+)",
+      "$1 online · no room for: $2"
+    ],
+    [
+      "(.+?) kişi çevrimiçi",
+      "$1 online"
+    ],
+    [
+      "Koltuk (\\d+)",
+      "Seat $1"
+    ],
+    [
+      "· (.+?) gönderildi",
+      "· $1 sent"
+    ],
+    [
+      "· (.+?) alındı",
+      "· $1 received"
+    ],
+    [
+      "· (.+?) reddedildi",
+      "· $1 declined"
+    ],
+    [
+      "· (.+?) başarısız",
+      "· $1 failed"
+    ],
+    [
+      "(.+?) artık sizin yeriniz\\. Diğer bilgisayarlarda da burada görüneceksiniz\\.",
+      "$1 is now your seat. You'll appear here on other computers too."
+    ],
+    [
+      "(.+?) kişisine “(.+?)” koltuğu için istek gönderildi",
+      "Asked $1 for the seat “$2”"
+    ],
+    [
+      "(.+?), oturduğunuz “(.+?)” koltuğunu istiyor\\. Kalkıp başka bir koltuğa geçelim mi\\?",
+      "$1 wants your seat, “$2”. Move to another seat?"
+    ],
+    [
+      "“(.+?)” koltuğunu (.+?) kişisine bıraktınız",
+      "You gave the seat “$1” to $2"
+    ],
+    [
+      "(.+?) kabul etti · “(.+?)” artık sizin",
+      "$1 accepted · “$2” is yours now"
+    ],
+    [
+      "(.+?) koltuğunu bırakmak istemedi",
+      "$1 didn't want to give up their seat"
+    ],
+    [
+      "Bırak → (.+?) · çevrimdışı, açılınca gönderilecek",
+      "Drop → $1 · offline, will be sent when they're back online"
+    ],
+    [
+      "Bırak → (.+)",
+      "Drop → $1"
+    ],
+    [
+      "Bırakınca (.+?) cihazına gönderilecek",
+      "Drop to send to $1"
+    ],
+    [
+      "“(.+?)” klasörüne eklemek için bırakın",
+      "Drop to add to “$1”"
+    ],
+    [
+      "az önce( · .+)?",
+      "just now$1"
+    ],
+    [
+      "(\\d+) dk önce( · .+)?",
+      "$1 min ago$2"
+    ],
+    [
+      "(\\d+) sa önce( · .+)?",
+      "$1 h ago$2"
+    ],
+    [
+      "(\\d+) gün önce( · .+)?",
+      "$1 d ago$2"
+    ],
+    [
+      "🎉 İsteğiniz v(.+?) sürümünde yapıldı: (.+)",
+      "🎉 Your request shipped in v$1: $2"
+    ],
+    [
+      "🎉 İsteğiniz yapıldı: (.+)",
+      "🎉 Your request is done: $1"
+    ],
+    [
+      "(\\S+) v(.+?) sürümünde geldi",
+      "$1 Shipped in v$2"
+    ],
+    [
+      "Kendi yazdığınıza oy veremezsiniz · (.+)",
+      "You can't vote on your own post · $1"
+    ],
+    [
+      "Oyunuzu geri alın · (.+)",
+      "Take back your vote · $1"
+    ],
+    [
+      "Ben de istiyorum \\(\\+1\\) · (.+)",
+      "I want this too (+1) · $1"
+    ],
+    [
+      "· geliştirme kutusundaki (.+?) istek bu sürümde yapıldı",
+      "· $1 requests from the Ideas box made it into this version"
+    ],
+    [
+      "Yeni · (.+)",
+      "New · $1"
+    ],
+    [
+      "İyileştirme · (.+)",
+      "Improvement · $1"
+    ],
+    [
+      "Düzeltme · (.+)",
+      "Fix · $1"
+    ],
+    [
+      "Özet hazırlanamadı: (.+)",
+      "Couldn't prepare your recap: $1"
+    ],
+    [
+      "Nearby güncellendi: v(.+?) → v(.+)",
+      "Nearby updated: v$1 → v$2"
+    ],
+    [
+      "(.+?) kabul etti · \"(.+?)\" gönderiliyor",
+      "$1 accepted · sending \"$2\""
+    ],
+    [
+      "Başlatılamadı: (.+)",
+      "Couldn't start: $1"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Ocak – (\\d{1,2}) Şubat",
+      "$1January $2 – February $3"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Şubat – (\\d{1,2}) Mart",
+      "$1February $2 – March $3"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Mart – (\\d{1,2}) Nisan",
+      "$1March $2 – April $3"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Nisan – (\\d{1,2}) Mayıs",
+      "$1April $2 – May $3"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Mayıs – (\\d{1,2}) Haziran",
+      "$1May $2 – June $3"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Haziran – (\\d{1,2}) Temmuz",
+      "$1June $2 – July $3"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Temmuz – (\\d{1,2}) Ağustos",
+      "$1July $2 – August $3"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Ağustos – (\\d{1,2}) Eylül",
+      "$1August $2 – September $3"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Eylül – (\\d{1,2}) Ekim",
+      "$1September $2 – October $3"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Ekim – (\\d{1,2}) Kasım",
+      "$1October $2 – November $3"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Kasım – (\\d{1,2}) Aralık",
+      "$1November $2 – December $3"
+    ],
+    [
+      "(.*?)(\\d{1,2}) Aralık – (\\d{1,2}) Ocak",
+      "$1December $2 – January $3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Ocak",
+      "$1January $2–$3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Şubat",
+      "$1February $2–$3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Mart",
+      "$1March $2–$3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Nisan",
+      "$1April $2–$3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Mayıs",
+      "$1May $2–$3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Haziran",
+      "$1June $2–$3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Temmuz",
+      "$1July $2–$3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Ağustos",
+      "$1August $2–$3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Eylül",
+      "$1September $2–$3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Ekim",
+      "$1October $2–$3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Kasım",
+      "$1November $2–$3"
+    ],
+    [
+      "(.*?)(\\d{1,2})–(\\d{1,2}) Aralık",
+      "$1December $2–$3"
+    ]
+  ]
+}
